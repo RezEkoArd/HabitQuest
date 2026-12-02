@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Sambutan, redesign</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<main style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #123D29; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<div style="flex-grow: 1; padding: 32px 20px 0; display: flex; flex-direction: column; justify-content: space-between; color: #F1F7EC">
+<div style="display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 20px; font-weight: 800"><dc-import name="Ikon" glyph="sprout" color="#A5D678" size="26" weight="2.2" hint-size="26px,26px"></dc-import><span>habitquest</span></div>
+<div style="padding-bottom: 20px; display: flex; align-items: flex-end; justify-content: center"><dc-import name="Tanaman" tahap="1" size="84" tanah="#2C5A41" hint-size="84px,84px"></dc-import><dc-import name="Tanaman" tahap="3" size="124" tanah="#2C5A41" hint-size="124px,124px"></dc-import><dc-import name="Tanaman" tahap="4" size="150" tanah="#2C5A41" hint-size="150px,150px"></dc-import></div>
+</div>
+<section style="padding: 28px 20px 20px; border-radius: 32px 32px 0 0; background: #F3F7EF; display: flex; flex-direction: column">
+<h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.8px">Tumbuhkan kebiasaan kecilmu</h1>
+<p style="margin: 10px 0 22px; font-size: 16px; line-height: 24px; color: #55675A">Setiap habit jadi satu tanaman. Rawat sedikit demi sedikit sampai mekar.</p>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 700">Nama panggilan<input type="text" maxlength="30" value="Rezek" style="box-sizing: border-box; width: 100%; height: 56px; padding: 0 18px; border: 2px solid #1F6B45; border-radius: 18px; background: #FFFFFF; color: #17301F; font: 600 17px 'Plus Jakarta Sans', sans-serif"></label>
+<a href="BaruContoh.dc.html" style="margin-top: 16px; height: 56px; border-radius: 18px; background: #1F6B45; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; text-decoration: none">Mulai perjalanan</a>
+<button type="button" style="margin-top: 6px; height: 48px; border: 0; background: transparent; color: #1F6B45; font: 700 15px 'Plus Jakarta Sans', sans-serif">Pulihkan dari backup</button>
+<p style="margin: 6px 0 0; text-align: center; font-size: 13px; line-height: 18px; color: #55675A">Tersimpan di perangkatmu. Tanpa akun.</p>
+</section>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Buat habit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<main style="width: 390px; height: 1180px; box-sizing: border-box; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 24px; background: #F3F7EF; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<header style="display: flex; align-items: center; gap: 12px"><a href="BaruHariIni.dc.html" aria-label="Tutup" style="width: 44px; height: 44px; border-radius: 16px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="close" color="#17301F" size="22" weight="2.2" hint-size="22px,22px"></dc-import></a><h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">Habit baru</h1></header>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 700">Nama habit<input type="text" maxlength="60" value="Baca buku" style="box-sizing: border-box; width: 100%; height: 56px; padding: 0 18px; border: 2px solid #C9D8C6; border-radius: 18px; background: #FFFFFF; color: #17301F; font: 600 17px 'Plus Jakarta Sans', sans-serif"></label>
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 700">Kategori</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{ cats }}" as="k" hint-placeholder-count="4"><button type="button" onClick="{{ k.pick }}" aria-pressed="{{ k.on }}" style="height: 60px; padding: 0 12px; border: 2px solid {{ k.bd }}; border-radius: 18px; background: {{ k.bg }}; color: #17301F; display: flex; align-items: center; gap: 10px; font: 700 14px 'Plus Jakarta Sans', sans-serif"><dc-import name="Ikon" glyph="{{ k.icon }}" color="{{ k.col }}" size="24" hint-size="24px,24px"></dc-import><span>{{ k.t }}</span></button></sc-for>
+</div></section>
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 700">Target setiap hari</h2>
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" onClick="{{ minus }}" aria-label="Kurangi target" style="width: 56px; height: 56px; flex-shrink: 0; padding: 0; border: 2px solid #C9D8C6; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="minus" color="#1F6B45" size="22" weight="2.4" hint-size="22px,22px"></dc-import></button>
+<span aria-live="polite" style="width: 60px; text-align: center; font-size: 26px; font-weight: 800">{{ n }}</span>
+<button type="button" onClick="{{ plus }}" aria-label="Tambah target" style="width: 56px; height: 56px; flex-shrink: 0; padding: 0; border: 2px solid #C9D8C6; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="plus" color="#1F6B45" size="22" weight="2.4" hint-size="22px,22px"></dc-import></button>
+<input type="text" aria-label="Satuan" maxlength="20" value="{{ unit }}" onChange="{{ setUnit }}" style="box-sizing: border-box; flex: 1 1 0; min-width: 0; height: 56px; padding: 0 16px; border: 2px solid #C9D8C6; border-radius: 18px; background: #FFFFFF; color: #17301F; font: 600 16px 'Plus Jakarta Sans', sans-serif">
+</div></section>
+<section style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 700">Hari pelaksanaan</h2><span style="font-size: 14px; color: #55675A">{{ dayText }}</span></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="7"><button type="button" onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" style="height: 52px; padding: 0; border: 2px solid {{ d.bd }}; border-radius: 16px; background: {{ d.bg }}; color: {{ d.fg }}; font: 700 13px 'Plus Jakarta Sans', sans-serif">{{ d.t }}</button></sc-for>
+</div></section>
+<section style="padding: 16px; border: 1px solid #DFE8DA; border-radius: 24px; background: #FFFFFF; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px"><div style="flex-grow: 1"><h2 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 700">Pengingat</h2><p style="margin: 2px 0 0; font-size: 13px; line-height: 18px; color: #55675A">{{ remText }}</p></div><button type="button" role="switch" onClick="{{ toggle }}" aria-checked="{{ rem }}" aria-label="Pengingat" style="width: 60px; height: 44px; padding: 5px 0; border: 0; background: transparent"><span style="box-sizing: border-box; width: 60px; height: 34px; padding: 4px; border-radius: 17px; background: {{ swBg }}; display: flex; justify-content: {{ swPos }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF"></span></span></button></div>
+<sc-if value="{{ rem }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; justify-content: center; gap: 10px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><button type="button" onClick="{{ hUp }}" aria-label="Jam berikutnya" style="width: 72px; height: 44px; border: 0; background: transparent; color: #55675A; font: 700 18px 'Plus Jakarta Sans', sans-serif">{{ hNext }}</button><span style="width: 84px; height: 60px; border-radius: 18px; background: #E0F0E0; color: #174F33; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800">{{ h }}</span><button type="button" onClick="{{ hDown }}" aria-label="Jam sebelumnya" style="width: 72px; height: 44px; border: 0; background: transparent; color: #55675A; font: 700 18px 'Plus Jakarta Sans', sans-serif">{{ hPrev }}</button></div>
+<span style="font-size: 32px; font-weight: 800">.</span>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><button type="button" onClick="{{ mUp }}" aria-label="Menit berikutnya" style="width: 72px; height: 44px; border: 0; background: transparent; color: #55675A; font: 700 18px 'Plus Jakarta Sans', sans-serif">{{ mNext }}</button><span style="width: 84px; height: 60px; border-radius: 18px; background: #E0F0E0; color: #174F33; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800">{{ m }}</span><button type="button" onClick="{{ mDown }}" aria-label="Menit sebelumnya" style="width: 72px; height: 44px; border: 0; background: transparent; color: #55675A; font: 700 18px 'Plus Jakarta Sans', sans-serif">{{ mPrev }}</button></div>
+</div>
+</sc-if>
+</section>
+<a href="BaruHariIni.dc.html" style="margin-top: auto; height: 56px; flex-shrink: 0; border-radius: 18px; background: #1F6B45; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; text-decoration: none">Tanam habit ini</a>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { cat: 1, n: 15, unit: 'halaman', days: [0, 1, 2, 3, 4, 5, 6], rem: true, h: 20, m: 0 }; }
+  renderVals() {
+    const s = this.state, two = (v) => String(v).padStart(2, '0'), D = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    const K = [['Olahraga', 'workout', '#A34A08', '#FDEBD8', 'km'], ['Belajar', 'book', '#1E5FA8', '#E1EDFA', 'halaman'], ['Kreativitas', 'content', '#7A3FA0', '#F1E6F8', 'konten'], ['Personal', 'sprout', '#1F6B45', '#E0F0E0', 'kali']];
+    const dayText = s.days.length === 7 ? 'Setiap hari' : D.filter((_, i) => s.days.includes(i)).join(', ');
+    const h = (v) => (v + 24) % 24, m = (v) => (v + 60) % 60;
+    return {
+      n: s.n, unit: s.unit, setUnit: (e) => this.setState({ unit: e.target.value }), plus: () => this.setState({ n: s.n + 1 }), minus: () => this.setState({ n: Math.max(1, s.n - 1) }),
+      cats: K.map(([t, icon, col, tint, unit], i) => ({ t, icon, col, on: i === s.cat, bd: i === s.cat ? col : '#DFE8DA', bg: i === s.cat ? tint : '#FFFFFF', pick: () => this.setState({ cat: i, unit }) })),
+      days: D.map((t, i) => { const on = s.days.includes(i); return { t, on, bd: on ? '#1F6B45' : '#C9D8C6', bg: on ? '#1F6B45' : '#FFFFFF', fg: on ? '#FFFFFF' : '#55675A', pick: () => { const next = on ? s.days.filter((x) => x !== i) : [...s.days, i]; if (next.length) this.setState({ days: next }); } }; }),
+      dayText, rem: s.rem, toggle: () => this.setState({ rem: !s.rem }), swBg: s.rem ? '#1F6B45' : '#8A9A8D', swPos: s.rem ? 'flex-end' : 'flex-start',
+      remText: s.rem ? dayText + ', jika target belum selesai' : 'Tanpa pengingat',
+      h: two(s.h), hNext: two(h(s.h + 1)), hPrev: two(h(s.h - 1)), hUp: () => this.setState({ h: h(s.h + 1) }), hDown: () => this.setState({ h: h(s.h - 1) }),
+      m: two(s.m), mNext: two(m(s.m + 5)), mPrev: two(m(s.m - 5)), mUp: () => this.setState({ m: m(s.m + 5) }), mDown: () => this.setState({ m: m(s.m - 5) })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pilih habit pertama</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<main style="width: 390px; height: 844px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; background: #F3F7EF; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<a href="BaruSambutan.dc.html" aria-label="Kembali" style="width: 44px; height: 44px; display: flex; align-items: center"><dc-import name="Ikon" glyph="left" color="#17301F" size="26" weight="2.2" hint-size="26px,26px"></dc-import></a>
+<h1 style="margin: 12px 0 8px; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.7px">Mau mulai dari mana, Rezek?</h1>
+<p style="margin: 0 0 24px; font-size: 16px; line-height: 24px; color: #55675A">Pilih satu contoh. Semua isinya masih bisa kamu ubah.</p>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{ items }}" as="h" hint-placeholder-count="4">
+<button type="button" onClick="{{ h.pick }}" aria-pressed="{{ h.on }}" style="min-height: 80px; padding: 14px 16px; border: 2px solid {{ h.bd }}; border-radius: 20px; background: #FFFFFF; color: #17301F; display: flex; align-items: center; gap: 14px; text-align: left; font: 500 14px/20px 'Plus Jakarta Sans', sans-serif">
+<span style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 16px; background: {{ h.tint }}; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="{{ h.icon }}" color="{{ h.col }}" size="26" hint-size="26px,26px"></dc-import></span>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; line-height: 22px; font-weight: 700">{{ h.t }}</span><span style="color: #55675A">{{ h.s }}</span></span>
+<span style="width: 28px; height: 28px; flex-shrink: 0; box-sizing: border-box; border: 2px solid {{ h.bd }}; border-radius: 14px; background: {{ h.dot }}; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="check" color="#FFFFFF" size="16" weight="3" hint-size="16px,16px"></dc-import></span>
+</button>
+</sc-for>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 6px">
+<a href="BaruBuat.dc.html" style="height: 56px; border-radius: 18px; background: #1F6B45; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; text-decoration: none">Atur habit ini</a>
+<a href="BaruBuat.dc.html" style="height: 48px; color: #1F6B45; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; text-decoration: none">Buat sendiri dari awal</a>
+</div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { i: 1 }; }
+  renderVals() {
+    const L = [['Workout pagi', '30 menit · Sen, Rab, Jum', 'workout', '#FDEBD8', '#A34A08'], ['Baca buku', '15 halaman · Setiap hari', 'book', '#E1EDFA', '#1E5FA8'], ['Buat konten', '1 konten · Sen sampai Jum', 'content', '#F1E6F8', '#7A3FA0'], ['Minum air', '8 gelas · Setiap hari', 'sprout', '#E0F0E0', '#1F6B45']];
+    return { items: L.map(([t, s, icon, tint, col], i) => ({ t, s, icon, tint, col, on: i === this.state.i, bd: i === this.state.i ? '#1F6B45' : '#DFE8DA', dot: i === this.state.i ? '#1F6B45' : '#FFFFFF', pick: () => this.setState({ i }) })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "BaruBuat.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "page": "baru",
+      "title": "6. Buat habit (R04, R05)",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "BaruCatat.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "baru",
+      "title": "4. Catat sebagian (R03)",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "BaruContoh.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "baru",
+      "title": "2. Pilih habit pertama (R15)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "BaruDetail.dc.html": {
+      "h": 1480,
+      "is_interactive": true,
+      "page": "baru",
+      "title": "5. Detail habit (R01, R07, R14)",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "BaruEdit.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "baru",
+      "title": "7. Edit habit (F13)",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "BaruGelap.dc.html": {
+      "h": 1040,
+      "is_interactive": true,
+      "page": "baru",
+      "title": "Hari Ini, mode gelap (R11)",
+      "w": 390,
+      "x": 2820,
+      "y": 1900
+    },
+    "BaruHariIni.dc.html": {
+      "h": 1040,
+      "is_interactive": true,
+      "page": "baru",
+      "title": "3. Hari Ini (R01, R02, R12)",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "BaruKelola.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "baru",
+      "title": "Kelola habit (R09)",
+      "w": 390,
+      "x": 940,
+      "y": 1900
+    },
+    "BaruKosong.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "baru",
+      "title": "Hari Ini, tanpa jadwal",
+      "w": 390,
+      "x": 0,
+      "y": 1900
+    },
+    "BaruNav.dc.html": {
+      "h": 80,
+      "page": "komponen",
+      "title": "Navigasi, baru",
+      "w": 390,
+      "x": 940,
+      "y": 240
+    },
+    "BaruPanel.dc.html": {
+      "h": 1120,
+      "page": "baru",
+      "title": "Panel bawah dan notifikasi (R05, R06)",
+      "w": 1560,
+      "x": 0,
+      "y": 3440
+    },
+    "BaruPengaturan.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "baru",
+      "title": "Pengaturan (R13)",
+      "w": 390,
+      "x": 1880,
+      "y": 1900
+    },
+    "BaruPerayaan.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "baru",
+      "title": "Naik level (R10)",
+      "w": 390,
+      "x": 2350,
+      "y": 1900
+    },
+    "BaruProfil.dc.html": {
+      "h": 1060,
+      "is_interactive": true,
+      "page": "baru",
+      "title": "Profil dan badge",
+      "w": 390,
+      "x": 1410,
+      "y": 1900
+    },
+    "BaruProgres.dc.html": {
+      "h": 1120,
+      "is_interactive": true,
+      "page": "baru",
+      "title": "Progres semua habit (R07)",
+      "w": 390,
+      "x": 470,
+      "y": 1900
+    },
+    "BaruSambutan.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "baru",
+      "title": "1. Sambutan (F01, F02)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Ikon.dc.html": {
+      "h": 48,
+      "page": "komponen",
+      "title": "Ikon",
+      "w": 48,
+      "x": 0,
+      "y": 0
+    },
+    "KiniDialogHabit.dc.html": {
+      "h": 960,
+      "page": "kini",
+      "title": "Dialog habit (F10-F15)",
+      "w": 1424,
+      "x": 0,
+      "y": 2300
+    },
+    "KiniDialogProfil.dc.html": {
+      "h": 480,
+      "page": "kini",
+      "title": "Dialog profil dan backup (F25, F26, F28)",
+      "w": 1424,
+      "x": 1504,
+      "y": 2300
+    },
+    "KiniDialogProgres.dc.html": {
+      "h": 620,
+      "page": "kini",
+      "title": "Dialog progres, catatan, pengingat (F07-F09, F16)",
+      "w": 1424,
+      "x": 0,
+      "y": 3380
+    },
+    "KiniField.dc.html": {
+      "h": 84,
+      "page": "komponen",
+      "title": "Kolom isian, sekarang",
+      "w": 264,
+      "x": 328,
+      "y": 0
+    },
+    "KiniHariIni.dc.html": {
+      "h": 1460,
+      "page": "kini",
+      "title": "Hari Ini, terisi (F03-F09, F16, F19)",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "KiniHariIniKosong.dc.html": {
+      "h": 860,
+      "page": "kini",
+      "title": "Hari Ini, kosong (F03-F06)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "KiniNav.dc.html": {
+      "h": 80,
+      "page": "komponen",
+      "title": "Navigasi, sekarang",
+      "w": 390,
+      "x": 470,
+      "y": 240
+    },
+    "KiniProfil.dc.html": {
+      "h": 1240,
+      "page": "kini",
+      "title": "Profil (F25-F28)",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "KiniProgres.dc.html": {
+      "h": 1860,
+      "page": "kini",
+      "title": "Progres (F20-F24)",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "KiniStatus.dc.html": {
+      "h": 480,
+      "page": "kini",
+      "title": "Notifikasi dan status (F17, F18)",
+      "w": 1424,
+      "x": 1504,
+      "y": 2900
+    },
+    "KiniTop.dc.html": {
+      "h": 64,
+      "page": "komponen",
+      "title": "Bar atas, sekarang",
+      "w": 390,
+      "x": 0,
+      "y": 240
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "page": "kini",
+      "title": "Sambutan (F01, F02)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Tanaman.dc.html": {
+      "h": 120,
+      "page": "komponen",
+      "title": "Tanaman",
+      "w": 120,
+      "x": 128,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-02T10:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "kini",
+    "view": "canvas"
+  },
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "kini",
+      "text": "Sekarang: layar utama",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 2900,
+      "page": "kini",
+      "text": "Sekarang: dialog, notifikasi, dan status",
+      "w": 240,
+      "x": 0,
+      "y": 2000
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 2740,
+      "page": "baru",
+      "text": "Redesign: alur harian",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t4": {
+      "kind": "title1",
+      "maxW": 3200,
+      "page": "baru",
+      "text": "Redesign: progres, profil, dan pengaturan",
+      "w": 240,
+      "x": 0,
+      "y": 1600
+    },
+    "t5": {
+      "kind": "title1",
+      "maxW": 1560,
+      "page": "baru",
+      "text": "Redesign: panel dan notifikasi",
+      "w": 240,
+      "x": 0,
+      "y": 3140
+    }
+  },
+  "order": [
+    "Ikon.dc.html",
+    "Tanaman.dc.html",
+    "KiniField.dc.html",
+    "KiniTop.dc.html",
+    "KiniNav.dc.html",
+    "BaruNav.dc.html",
+    "Main.dc.html",
+    "KiniHariIniKosong.dc.html",
+    "KiniHariIni.dc.html",
+    "KiniProgres.dc.html",
+    "KiniProfil.dc.html",
+    "KiniDialogHabit.dc.html",
+    "KiniDialogProgres.dc.html",
+    "KiniDialogProfil.dc.html",
+    "KiniStatus.dc.html",
+    "BaruSambutan.dc.html",
+    "BaruContoh.dc.html",
+    "BaruHariIni.dc.html",
+    "BaruCatat.dc.html",
+    "BaruDetail.dc.html",
+    "BaruBuat.dc.html",
+    "BaruEdit.dc.html",
+    "BaruKosong.dc.html",
+    "BaruProgres.dc.html",
+    "BaruKelola.dc.html",
+    "BaruProfil.dc.html",
+    "BaruPengaturan.dc.html",
+    "BaruPerayaan.dc.html",
+    "BaruGelap.dc.html",
+    "BaruPanel.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "kini",
+      "name": "Desain sekarang"
+    },
+    {
+      "id": "baru",
+      "name": "Rekomendasi redesign"
+    },
+    {
+      "id": "komponen",
+      "name": "Komponen"
+    }
+  ],
+  "title": "Desain HabitQuest"
+}

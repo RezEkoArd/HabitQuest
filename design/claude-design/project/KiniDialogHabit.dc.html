@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Dialog habit sekarang</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1424px; height: 960px; box-sizing: border-box; padding: 40px; display: flex; align-items: flex-start; gap: 32px; background: #A7A8A5; color: #203B2E; font-family: Roboto, sans-serif">
+
+<section style="width: 312px; box-sizing: border-box; padding: 24px 24px 12px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0 0 4px; font-size: 23px; line-height: 29px; font-weight: 600">Habit baru</h2>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #68786D">Buat target kecil yang bisa kamu ulangi.</p>
+<dc-import name="KiniField" label="Nama habit" value="Lari pagi" hint-size="264px,64px"></dc-import>
+<span style="font-size: 13px; font-weight: 500">Kategori</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ cats }}" as="c" hint-placeholder-count="4"><button type="button" style="height: 32px; padding: 0 14px; border: 1px solid {{ c.bd }}; border-radius: 8px; background: {{ c.bg }}; color: {{ c.fg }}; font: 500 13px Roboto, sans-serif">{{ c.t }}</button></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><dc-import name="KiniField" label="Target harian" value="3" hint-size="127px,64px"></dc-import><dc-import name="KiniField" label="Satuan" value="km" hint-size="127px,64px"></dc-import></div>
+<div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500"><span>Hari pelaksanaan</span><button type="button" style="height: 40px; padding: 0; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Setiap hari</button></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 6px">
+<sc-for list="{{ allDays }}" as="c" hint-placeholder-count="7"><button type="button" style="height: 32px; padding: 0 14px; border: 1px solid {{ c.bd }}; border-radius: 8px; background: {{ c.bg }}; color: {{ c.fg }}; font: 500 13px Roboto, sans-serif">{{ c.t }}</button></sc-for>
+</div>
+<span style="font-size: 12px; color: #68786D">Setiap hari</span>
+<div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px"><span>Jam pengingat</span><button type="button" role="switch" aria-checked="true" aria-label="Jam pengingat" style="width: 52px; height: 32px; padding: 4px; border: 0; border-radius: 16px; background: #2D684B; display: flex; justify-content: flex-end"><span style="width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF"></span></button></div>
+<dc-import name="KiniField" label="Jam (HH:mm)" value="07:00" hint="Format 24 jam, misalnya 07:00 atau 20:30." hint-size="264px,84px"></dc-import>
+<p style="margin: 0; font-size: 12px; line-height: 17px; color: #68786D">Satu pengingat per hari jika target belum selesai. Waktu dapat bergeser karena penghemat baterai.</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px; color: #2D684B"><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Batal</button><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Buat habit</button></div>
+</section>
+
+<section style="width: 312px; box-sizing: border-box; padding: 24px 24px 12px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0 0 4px; font-size: 23px; line-height: 29px; font-weight: 600">Edit habit</h2>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #68786D">Nama langsung diperbarui. Target dan jadwal baru berlaku mulai besok; riwayat sebelumnya tetap.</p>
+<dc-import name="KiniField" label="Nama habit" value="Workout pagi" hint-size="264px,64px"></dc-import>
+<span style="font-size: 13px; font-weight: 500">Kategori</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ cats }}" as="c" hint-placeholder-count="4"><button type="button" style="height: 32px; padding: 0 14px; border: 1px solid {{ c.bd }}; border-radius: 8px; background: {{ c.bg }}; color: {{ c.fg }}; font: 500 13px Roboto, sans-serif">{{ c.t }}</button></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><dc-import name="KiniField" label="Target harian" value="30" hint-size="127px,64px"></dc-import><dc-import name="KiniField" label="Satuan" value="menit" hint-size="127px,64px"></dc-import></div>
+<p style="margin: 0; font-size: 12px; line-height: 17px; color: #68786D">Satuan tetap agar riwayat dapat dijumlahkan. Jam pengingat diubah lewat ikon lonceng.</p>
+<div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500"><span>Hari pelaksanaan</span><button type="button" style="height: 40px; padding: 0; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Setiap hari</button></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 6px">
+<sc-for list="{{ someDays }}" as="c" hint-placeholder-count="7"><button type="button" style="height: 32px; padding: 0 14px; border: 1px solid {{ c.bd }}; border-radius: 8px; background: {{ c.bg }}; color: {{ c.fg }}; font: 500 13px Roboto, sans-serif">{{ c.t }}</button></sc-for>
+</div>
+<span style="font-size: 12px; color: #68786D">Sen · Rab · Jum</span>
+<button type="button" style="align-self: flex-start; height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Arsipkan habit</button>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Batal</button><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Simpan perubahan</button></div>
+</section>
+
+<section style="width: 312px; box-sizing: border-box; padding: 24px 24px 12px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0 0 4px; font-size: 23px; line-height: 29px; font-weight: 600">Kelola habit</h2>
+<div style="display: flex; gap: 8px"><button type="button" aria-pressed="true" style="height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: #E6EDDF; color: #2D684B; font: 500 13px Roboto, sans-serif">Aktif</button><button type="button" aria-pressed="false" style="height: 32px; padding: 0 14px; border: 1px solid #E5E9DF; border-radius: 8px; background: transparent; color: #68786D; font: 500 13px Roboto, sans-serif">Arsip</button></div>
+<sc-for list="{{ manage }}" as="m" hint-placeholder-count="3">
+<div>
+<div style="display: flex; align-items: center; gap: 4px"><div style="flex-grow: 1; padding: 8px 12px"><h3 style="margin: 0; font-size: 15px; line-height: 21px; font-weight: 600; color: #2D684B">{{ m.t }}</h3><p style="margin: 0; font-size: 12px; line-height: 17px; color: #68786D">{{ m.s }}</p></div><button type="button" style="height: 48px; padding: 0 8px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Arsipkan</button></div>
+<div style="display: flex"><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: {{ m.up }}; font: 500 13px Roboto, sans-serif">↑ Naik</button><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: {{ m.dn }}; font: 500 13px Roboto, sans-serif">↓ Turun</button></div>
+</div>
+</sc-for>
+<div style="display: flex; justify-content: flex-end"><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Tutup</button></div>
+</section>
+
+<div style="width: 312px; display: flex; flex-direction: column; gap: 32px">
+<section style="box-sizing: border-box; padding: 24px 24px 12px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 23px; line-height: 29px; font-weight: 600">Arsipkan habit?</h2>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #68786D">Habit berhenti muncul di Hari Ini dan pengingat dihentikan. Riwayat dan XP tetap tersimpan.</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Batal</button><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Arsipkan</button></div>
+</section>
+<section style="box-sizing: border-box; padding: 24px 24px 12px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 23px; line-height: 29px; font-weight: 600">Pulihkan habit?</h2>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #68786D">Habit kembali aktif mulai besok sesuai jadwalnya. Riwayat dan XP tetap tersimpan.</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Batal</button><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Pulihkan</button></div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1424,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const chip = (t, on) => ({ t, bg: on ? '#E6EDDF' : 'transparent', bd: on ? '#E6EDDF' : '#E5E9DF', fg: on ? '#2D684B' : '#68786D' });
+    const D = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    return {
+      cats: ['Olahraga', 'Belajar', 'Kreativitas', 'Personal'].map((t, i) => chip(t, i === 0)),
+      allDays: D.map((t) => chip(t, true)), someDays: D.map((t, i) => chip(t, i === 0 || i === 2 || i === 4)),
+      manage: [
+        { t: 'Workout pagi', s: '30 menit · Sen · Rab · Jum', up: '#A9B4AD', dn: '#2D684B' },
+        { t: 'Baca buku', s: '15 halaman · Setiap hari', up: '#2D684B', dn: '#2D684B' },
+        { t: 'Buat konten', s: '1 konten · Sen · Sel · Rab · Kam · Jum', up: '#2D684B', dn: '#A9B4AD' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

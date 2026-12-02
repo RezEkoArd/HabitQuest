@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Bar atas sekarang</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<header style="width: 390px; height: 64px; box-sizing: border-box; padding: 8px 16px 8px 22px; display: flex; align-items: center; gap: 7px; background: #F6F7F2; color: #203B2E; font-family: Roboto, sans-serif">
+<dc-import name="Ikon" glyph="sprout" size="23" hint-size="23px,23px"></dc-import>
+<span style="flex-grow: 1; font-size: 19px; line-height: 26px; font-weight: 600">habitquest</span>
+<button type="button" aria-label="Buka profil" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: #E6EDDF; color: #2D684B; font: 600 14px Roboto, sans-serif">R</button>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":64}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

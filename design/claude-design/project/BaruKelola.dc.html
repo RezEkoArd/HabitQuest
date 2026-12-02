@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kelola habit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<main style="width: 390px; height: 844px; box-sizing: border-box; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 16px; background: #F3F7EF; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<header style="display: flex; align-items: center; gap: 8px"><a href="BaruHariIni.dc.html" aria-label="Kembali" style="width: 44px; height: 44px; display: flex; align-items: center"><dc-import name="Ikon" glyph="left" color="#17301F" size="26" weight="2.2" hint-size="26px,26px"></dc-import></a><h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">Kelola habit</h1></header>
+<div style="padding: 4px; border-radius: 18px; background: #DFE8DA; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
+<button type="button" onClick="{{ showActive }}" aria-pressed="{{ active }}" style="height: 44px; border: 0; border-radius: 14px; background: {{ aBg }}; color: #17301F; font: 700 15px 'Plus Jakarta Sans', sans-serif">Aktif (3)</button>
+<button type="button" onClick="{{ showArchive }}" aria-pressed="{{ archive }}" style="height: 44px; border: 0; border-radius: 14px; background: {{ rBg }}; color: #17301F; font: 700 15px 'Plus Jakarta Sans', sans-serif">Arsip (1)</button>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #55675A">{{ help }}</p>
+<sc-if value="{{ active }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ items }}" as="h" hint-placeholder-count="3">
+<article style="padding: 12px 8px 12px 14px; border: 1px solid #DFE8DA; border-radius: 20px; background: #FFFFFF; display: flex; align-items: center; gap: 8px">
+<span style="width: 26px; flex-shrink: 0"><dc-import name="Ikon" glyph="grip" color="#55675A" size="22" weight="2.2" hint-size="22px,22px"></dc-import></span>
+<a href="BaruDetail.dc.html" style="flex: 1 1 0; min-width: 0; min-height: 48px; color: #17301F; display: flex; flex-direction: column; justify-content: center; text-decoration: none"><span style="font-size: 16px; line-height: 21px; font-weight: 700">{{ h.t }}</span><span style="font-size: 13px; line-height: 18px; color: #55675A">{{ h.s }}</span></a>
+<button type="button" onClick="{{ h.up }}" disabled="{{ h.first }}" aria-label="{{ h.upAria }}" style="width: 44px; height: 44px; padding: 11px; border: 0; background: transparent; transform: rotate(180deg)"><dc-import name="Ikon" glyph="down" color="{{ h.upCol }}" size="22" weight="2.2" hint-size="22px,22px"></dc-import></button>
+<button type="button" onClick="{{ h.down }}" disabled="{{ h.last }}" aria-label="{{ h.downAria }}" style="width: 44px; height: 44px; padding: 11px; border: 0; background: transparent"><dc-import name="Ikon" glyph="down" color="{{ h.downCol }}" size="22" weight="2.2" hint-size="22px,22px"></dc-import></button>
+</article>
+</sc-for>
+</sc-if>
+<sc-if value="{{ archive }}" hint-placeholder-val="{{ false }}">
+<article style="padding: 14px; border: 1px solid #DFE8DA; border-radius: 20px; background: #FFFFFF; display: flex; align-items: center; gap: 12px"><div style="flex-grow: 1"><h2 style="margin: 0; font-size: 16px; line-height: 21px; font-weight: 700">Belajar gitar</h2><p style="margin: 0; font-size: 13px; line-height: 18px; color: #55675A">20 menit · Setiap hari</p></div><button type="button" style="height: 46px; padding: 0 16px; border: 0; border-radius: 14px; background: #E0F0E0; color: #174F33; font: 700 14px 'Plus Jakarta Sans', sans-serif">Pulihkan</button></article>
+</sc-if>
+<a href="BaruBuat.dc.html" style="margin-top: auto; height: 56px; border-radius: 18px; background: #1F6B45; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; text-decoration: none">Tambah habit</a>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 0, order: [0, 1, 2] }; }
+  renderVals() {
+    const { tab, order } = this.state, H = [['Workout pagi', '30 menit · Sen, Rab, Jum'], ['Baca buku', '15 halaman · Setiap hari'], ['Buat konten', '1 konten · Sen sampai Jum']];
+    const move = (i, d) => () => { const o = [...order], j = i + d; if (j < 0 || j > 2) return; const t = o[i]; o[i] = o[j]; o[j] = t; this.setState({ order: o }); };
+    return {
+      active: tab === 0, archive: tab === 1, aBg: tab === 0 ? '#FFFFFF' : 'transparent', rBg: tab === 1 ? '#FFFFFF' : 'transparent',
+      showActive: () => this.setState({ tab: 0 }), showArchive: () => this.setState({ tab: 1 }),
+      help: tab === 0 ? 'Geser atau pakai panah untuk mengatur urutan.' : 'Riwayat dan XP tetap tersimpan. Habit yang dipulihkan aktif mulai besok.',
+      items: order.map((id, i) => ({ t: H[id][0], s: H[id][1], first: i === 0, last: i === 2, up: move(i, -1), down: move(i, 1), upCol: i === 0 ? '#C5D2C3' : '#1F6B45', downCol: i === 2 ? '#C5D2C3' : '#1F6B45', upAria: 'Naikkan ' + H[id][0], downAria: 'Turunkan ' + H[id][0] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

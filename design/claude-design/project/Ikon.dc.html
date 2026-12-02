@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Ikon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<svg aria-hidden="true" width="{{ s }}" height="{{ s }}" viewBox="0 0 24 24" fill="none" stroke="{{ c }}" stroke-width="{{ w }}" stroke-linecap="round" stroke-linejoin="round" style="display: block; flex-shrink: 0"><path d="{{ d }}"></path></svg>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"glyph":{"editor":"enum","default":"sprout","options":["sprout","chart","book","workout","content","flame","home","user","plus","minus","check","bell","left","right","down","star","lock","calendar","archive","edit","note","download","upload","grip","more","gear","moon","undo","close","clock"]},"color":{"editor":"color","default":"#2D684B"},"size":{"editor":"int","default":24},"weight":{"editor":"float","default":1.8},"$preview":{"width":48,"height":48}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = {
+      sprout: 'M12,21V12M12,16C5,16 3,12 3,6C9,6 12,9 12,13M12,12C12,6 16,3 21,3C21,9 18,12 12,12',
+      chart: 'M3,3V21H21M7,14L12,9L16,12L21,5M19,5H21V7',
+      book: 'M12,5V21M12,5C8,2 4,3 2,4V19C5,18 9,18 12,21C15,18 19,18 22,19V4C19,3 15,2 12,5',
+      workout: 'M7,9L15,17M9,7L17,15M3,7L7,3L11,7L7,11ZM13,17L17,13L21,17L17,21ZM2,4L4,2M20,22L22,20',
+      content: 'M3,9H21V20H3ZM3,9L2,5L20,2L21,6ZM7,4L10,8M14,3L17,7M10,12L15,15L10,18Z',
+      flame: 'M12,2C13,7 18,8 19,13C21,21 11,25 6,19C2,14 6,10 8,8C8,11 10,12 10,12C10,8 12,6 12,2ZM12,14C12,17 9,17 10,20C11,22 15,21 15,19C15,17 13,17 12,14Z',
+      home: 'M3,11L12,4L21,11M5.5,9.5V20H10V14H14V20H18.5V9.5',
+      user: 'M12,12A4,4 0 1 0 12,4A4,4 0 1 0 12,12M4,20C4,16.5 7.5,15 12,15C16.5,15 20,16.5 20,20Z',
+      plus: 'M12,5V19M5,12H19',
+      minus: 'M5,12H19',
+      check: 'M5,12.5L10,17.5L19,7.5',
+      bell: 'M6,17V11A6,6 0 0 1 18,11V17L20,18.5H4ZM10,21H14M12,5V3',
+      left: 'M15,5L8,12L15,19',
+      right: 'M9,5L16,12L9,19',
+      down: 'M6,9L12,15L18,9',
+      star: 'M12,3L14.8,8.9L21,9.7L16.4,14.1L17.6,20.5L12,17.4L6.4,20.5L7.6,14.1L3,9.7L9.2,8.9Z',
+      lock: 'M5,10H19V21H5ZM8,10V7A4,4 0 0 1 16,7V10M12,14.5V16.5',
+      calendar: 'M4,5H20V21H4ZM4,10H20M8,3V7M16,3V7',
+      archive: 'M3,4H21V9H3ZM5,9V20H19V9M10,13H14',
+      edit: 'M4,20L5,15L16,4L20,8L9,19ZM13.5,6.5L17.5,10.5',
+      note: 'M5,3H19V21H5ZM8.5,8H15.5M8.5,12H15.5M8.5,16H12.5',
+      download: 'M12,3V15M7,10.5L12,15.5L17,10.5M4,20H20',
+      upload: 'M12,16V4M7,8.5L12,3.5L17,8.5M4,20H20',
+      grip: 'M5,9H19M5,15H19',
+      more: 'M12,5V5.1M12,12V12.1M12,19V19.1',
+      gear: 'M4,7H13M17,7H20M4,17H7M11,17H20M15,9.2A2.2,2.2 0 1 0 15,4.8A2.2,2.2 0 1 0 15,9.2M9,19.2A2.2,2.2 0 1 0 9,14.8A2.2,2.2 0 1 0 9,19.2',
+      moon: 'M20,14.5A8.5,8.5 0 1 1 9.5,4A7,7 0 0 0 20,14.5Z',
+      undo: 'M8,5L4,9L8,13M4,9H14A5,5 0 0 1 14,19H9',
+      close: 'M6,6L18,18M18,6L6,18',
+      clock: 'M12,21A9,9 0 1 0 12,3A9,9 0 1 0 12,21M12,7V12L15.5,14'
+    };
+    return { d: P[this.props.glyph ?? 'sprout'] ?? P.sprout, c: this.props.color ?? '#2D684B', s: this.props.size ?? 24, w: this.props.weight ?? 1.8 };
+  }
+}
+</script>
+</body>
+</html>

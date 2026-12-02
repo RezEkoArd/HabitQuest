@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Dialog profil sekarang</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1424px; height: 480px; box-sizing: border-box; padding: 40px; display: flex; align-items: flex-start; gap: 32px; background: #A7A8A5; color: #203B2E; font-family: Roboto, sans-serif">
+
+<section style="width: 312px; box-sizing: border-box; padding: 24px 24px 12px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 23px; line-height: 29px; font-weight: 600">Edit nama profil</h2>
+<dc-import name="KiniField" label="Nama panggilan" value="Rezek" hint="Maksimal 30 karakter." hint-size="264px,84px"></dc-import>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Batal</button><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Simpan nama</button></div>
+</section>
+
+<section style="width: 312px; box-sizing: border-box; padding: 24px 24px 12px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 12px">
+<div style="align-self: center"><dc-import name="Ikon" glyph="lock" color="#9DA8A0" size="32" hint-size="32px,32px"></dc-import></div>
+<h2 style="margin: 0; text-align: center; font-size: 23px; line-height: 29px; font-weight: 600">30 hari tumbuh</h2>
+<p style="margin: 0; font-size: 13px; line-height: 19px">Selesaikan target pada habit yang sama di 30 hari. Tidak harus berturut-turut.</p>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #68786D">Belum terbuka. Sedikit demi sedikit tetap berarti.</p>
+<p style="margin: 0; font-size: 13px; line-height: 19px; font-weight: 500">14 / 30 hari selesai</p>
+<div style="height: 5px; border-radius: 3px; background: #E5E9DF"><div style="width: 46.6%; height: 5px; border-radius: 3px; background: #2D684B"></div></div>
+<div style="display: flex; justify-content: flex-end"><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Mengerti</button></div>
+</section>
+
+<section style="width: 312px; box-sizing: border-box; padding: 24px 24px 12px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0 0 6px; font-size: 23px; line-height: 29px; font-weight: 600">Pulihkan backup?</h2>
+<h3 style="margin: 0; font-size: 15px; line-height: 21px; font-weight: 600">Profil: Rezek</h3>
+<p style="margin: 0; font-size: 13px; line-height: 19px">4 habit (1 di arsip)<br>33 catatan harian</p>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #68786D">Data di perangkat ini akan diganti dengan isi backup. Simpan backup data saat ini terlebih dahulu jika masih diperlukan.</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Batal</button><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Ganti dan pulihkan</button></div>
+</section>
+
+<section style="width: 312px; box-sizing: border-box; padding: 24px 24px 12px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 23px; line-height: 29px; font-weight: 600">Backup offline</h2>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #68786D">File backup tidak valid, terlalu besar, atau tidak dapat dibaca. Data perangkat tidak diubah.</p>
+<div style="display: flex; justify-content: flex-end"><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Mengerti</button></div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1424,"height":480}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

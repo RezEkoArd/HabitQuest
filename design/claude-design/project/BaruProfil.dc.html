@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Profil dan badge</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 1060px; display: flex; flex-direction: column; background: #F3F7EF; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<main style="flex-grow: 1; box-sizing: border-box; padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.6px">Rezek</h1><a href="BaruPengaturan.dc.html" aria-label="Pengaturan" style="width: 48px; height: 48px; border-radius: 16px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="gear" color="#17301F" size="24" weight="2" hint-size="24px,24px"></dc-import></a></header>
+<section style="padding: 20px; border-radius: 24px; background: #123D29; color: #F1F7EC; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 16px"><span style="width: 76px; height: 76px; flex-shrink: 0; border-radius: 26px; background: #F5B83D; color: #3B2500; display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 800">7</span><div><h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 800">Penumbuh</h2><p style="margin: 2px 0 0; font-size: 15px; line-height: 20px; color: #C4D8C6">620 XP terkumpul</p></div></div>
+<div><div style="height: 12px; border-radius: 6px; background: #2C5A41"><div style="width: 20%; height: 12px; border-radius: 6px; background: #F5B83D"></div></div><p style="margin: 8px 0 0; font-size: 14px; line-height: 20px">80 XP lagi ke level 8</p></div>
+</section>
+<section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<div style="padding: 14px 12px; border: 1px solid #DFE8DA; border-radius: 18px; background: #FFFFFF"><p style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">16</p><p style="margin: 2px 0 0; font-size: 13px; line-height: 18px; color: #55675A">Hari aktif bulan ini</p></div>
+<div style="padding: 14px 12px; border: 1px solid #DFE8DA; border-radius: 18px; background: #FFFFFF"><p style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">7</p><p style="margin: 2px 0 0; font-size: 13px; line-height: 18px; color: #55675A">Streak terbaik</p></div>
+<div style="padding: 14px 12px; border: 1px solid #DFE8DA; border-radius: 18px; background: #FFFFFF"><p style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">3</p><p style="margin: 2px 0 0; font-size: 13px; line-height: 18px; color: #55675A">Habit aktif</p></div>
+</section>
+<div style="margin-top: 8px; display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 800">Badge</h2><span style="font-size: 14px; color: #55675A">2 dari 3 terbuka</span></div>
+<sc-for list="{{ badges }}" as="b" hint-placeholder-count="3">
+<button type="button" style="min-height: 88px; padding: 14px; border: 1px solid #DFE8DA; border-radius: 20px; background: #FFFFFF; color: #17301F; display: flex; align-items: center; gap: 14px; text-align: left; font: 500 14px/20px 'Plus Jakarta Sans', sans-serif"><span style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 28px; background: {{ b.bg }}; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="{{ b.icon }}" color="{{ b.col }}" size="28" weight="2" hint-size="28px,28px"></dc-import></span><span style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 16px; line-height: 21px; font-weight: 700">{{ b.t }}</span><sc-if value="{{ b.locked }}" hint-placeholder-val="{{ false }}"><span style="height: 8px; border-radius: 4px; background: #DFE8DA"><span style="display: block; width: 46.6%; height: 8px; border-radius: 4px; background: #1F6B45"></span></span></sc-if><span style="color: #55675A">{{ b.s }}</span></span></button>
+</sc-for>
+<a href="BaruKelola.dc.html" style="min-height: 60px; padding: 0 16px; border: 1px solid #DFE8DA; border-radius: 20px; background: #FFFFFF; color: #17301F; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; text-decoration: none"><dc-import name="Ikon" glyph="sprout" color="#1F6B45" size="24" weight="2" hint-size="24px,24px"></dc-import><span style="flex-grow: 1">Kelola habit dan arsip</span><dc-import name="Ikon" glyph="right" color="#55675A" size="20" weight="2" hint-size="20px,20px"></dc-import></a>
+<p style="margin: 4px 0 0; text-align: center; font-size: 14px; line-height: 20px; color: #55675A">Melewatkan hari tidak mengurangi XP.</p>
+</main>
+<dc-import name="BaruNav" aktif="profile" hint-size="390px,80px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const b = (t, icon, s, open) => ({ t, icon, s, locked: !open, bg: open ? '#F5B83D' : '#E9EEE7', col: open ? '#3B2500' : '#55675A' });
+    return { badges: [b('Langkah awal', 'sprout', 'Menyelesaikan target pertama', true), b('7 hari konsisten', 'flame', '7 hari terjadwal berturut-turut', true), b('30 hari tumbuh', 'lock', '14 dari 30 hari, Baca buku', false)] };
+  }
+}
+</script>
+</body>
+</html>

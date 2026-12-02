@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Hari Ini terisi, sekarang</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 1460px; display: flex; flex-direction: column; background: #F6F7F2; color: #203B2E; font-family: Roboto, sans-serif">
+<dc-import name="KiniTop" hint-size="390px,64px"></dc-import>
+<main style="flex-grow: 1; box-sizing: border-box; padding: 15px 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div>
+<p style="margin: 0; font-size: 12px; line-height: 17px; color: #68786D">Rabu, 18 November 2026</p>
+<h1 style="margin: 5px 0; font-size: 29px; line-height: 36px; font-weight: 600; letter-spacing: -0.8px">Selamat sore, Rezek.</h1>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #68786D">Sedikit lebih baik dari kemarin.</p>
+</div>
+<div style="padding: 6px 0; display: flex; gap: 5px">
+<sc-for list="{{ week }}" as="d" hint-placeholder-count="7">
+<div style="flex: 1 1 0; padding: 10px 0; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 5px; background: {{ d.bg }}">
+<span style="font-size: 11px; line-height: 16px; font-weight: 500; color: {{ d.sub }}">{{ d.n }}</span>
+<span style="font-size: 15px; line-height: 21px; font-weight: 600; color: {{ d.fg }}">{{ d.t }}</span>
+<span style="width: 4px; height: 4px; border-radius: 2px; background: {{ d.dot }}"></span>
+</div>
+</sc-for>
+</div>
+<section style="padding: 16px; border-radius: 16px; background: #E6EDDF">
+<h2 style="margin: 0; font-size: 15px; line-height: 21px; font-weight: 600">Izinkan pengingat habit</h2>
+<p style="margin: 0; font-size: 12px; line-height: 17px; color: #68786D">Jam sudah tersimpan. Izinkan notifikasi agar pengingat bisa muncul.</p>
+<button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Atur izin notifikasi</button>
+</section>
+<section style="position: relative; overflow: hidden; padding: 20px; border-radius: 23px; background: #244D38; color: #F3F7EB">
+<div style="position: absolute; top: 4px; right: 4px; opacity: 0.09"><dc-import name="Ikon" glyph="sprout" color="#FFFFFF" size="104" hint-size="104px,104px"></dc-import></div>
+<p style="margin: 0; font-size: 12px; line-height: 17px; color: #D3E0CA">1 dari 3 habit selesai</p>
+<h2 style="margin: 6px 0 20px; font-size: 23px; line-height: 29px; font-weight: 600">Jaga ritme baikmu.</h2>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="padding: 5px 10px; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; font-size: 11px; line-height: 16px; font-weight: 500">LEVEL 7</span>
+<span style="font-size: 12px; color: #D3E0CA">20 / 100 XP</span>
+</div>
+<div style="margin-top: 10px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.15)"><div style="width: 20%; height: 5px; border-radius: 3px; background: #C7DEA4"></div></div>
+</section>
+<div style="padding-top: 9px; display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 600">Rencana hari ini</h2><span style="font-size: 12px; color: #68786D">3 habit</span></div>
+<sc-for list="{{ habits }}" as="h" hint-placeholder-count="3">
+<article style="padding: 16px; border: 1px solid #E5E9DF; border-radius: 19px; background: #FFFFFF">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="width: 42px; height: 42px; flex-shrink: 0; border-radius: 13px; background: #E6EDDF; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="{{ h.icon }}" size="22" hint-size="22px,22px"></dc-import></div>
+<div style="flex-grow: 1"><h3 style="margin: 0; font-size: 15px; line-height: 21px; font-weight: 600">{{ h.name }}</h3><p style="margin: 0; font-size: 11px; line-height: 16px; font-weight: 500; color: #68786D">{{ h.sub }}</p></div>
+<button type="button" aria-label="{{ h.aria }}" style="width: 48px; height: 48px; flex-shrink: 0; padding: 0; border: 1px solid {{ h.line }}; border-radius: 24px; background: {{ h.bg }}; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="{{ h.act }}" size="24" hint-size="24px,24px"></dc-import></button>
+</div>
+<div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: flex-start; font-size: 12px; line-height: 17px">
+<span>{{ h.amount }}</span>
+<div style="display: flex; flex-direction: column; align-items: flex-end; font-size: 11px; font-weight: 500; color: #68786D">
+<sc-if value="{{ h.done }}" hint-placeholder-val="{{ false }}"><span>+20 XP diperoleh</span></sc-if>
+<button type="button" style="height: 32px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; gap: 3px; color: #68786D; font: 500 11px Roboto, sans-serif"><dc-import name="Ikon" glyph="bell" color="#68786D" size="13" hint-size="13px,13px"></dc-import><span>{{ h.time }}</span></button>
+</div>
+</div>
+<div style="margin-top: 8px; height: 5px; border-radius: 3px; background: #E5E9DF"><div style="width: {{ h.pct }}; height: 5px; border-radius: 3px; background: #2D684B"></div></div>
+<sc-if value="{{ h.note }}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; font-size: 12px; line-height: 17px; color: #68786D">{{ h.note }}</p></sc-if>
+<div style="display: flex; justify-content: space-between">
+<button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 11px Roboto, sans-serif">Edit habit</button>
+<button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 11px Roboto, sans-serif">{{ h.noteAct }}</button>
+<button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 11px Roboto, sans-serif">Koreksi progres</button>
+</div>
+</article>
+</sc-for>
+<button type="button" style="height: 48px; flex-shrink: 0; border: 1px solid #E5E9DF; border-radius: 14px; background: transparent; color: #2D684B; display: flex; align-items: center; justify-content: center; gap: 8px; font: 500 13px Roboto, sans-serif"><dc-import name="Ikon" glyph="plus" size="18" hint-size="18px,18px"></dc-import><span>Buat habit baru</span></button>
+<p style="margin: 0; font-size: 12px; line-height: 17px; color: #68786D">Tersimpan di perangkat ini. Pengingat mengikuti jam lokal.</p>
+</main>
+<dc-import name="KiniNav" aktif="today" hint-size="390px,80px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1460}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const card = (name, icon, cat, a, t, unit, time, note) => ({
+      name, icon, time, note, done: a >= t, sub: cat + (a >= t ? ' · Selesai hari ini' : ' · Target harian'),
+      amount: a + ' / ' + t + ' ' + unit, pct: (a / t * 100) + '%', act: a >= t ? 'check' : 'plus',
+      aria: a >= t ? name + ' selesai' : 'Catat progres ' + name, bg: a >= t ? '#E6EDDF' : 'transparent',
+      line: a >= t ? '#E6EDDF' : '#E5E9DF', noteAct: note ? 'Edit catatan' : 'Catatan'
+    });
+    return {
+      week: ['S', 'S', 'R', 'K', 'J', 'S', 'M'].map((n, i) => ({ n, t: 16 + i, bg: i === 2 ? '#2D684B' : 'transparent', fg: i === 2 ? '#FFFFFF' : '#203B2E', sub: i === 2 ? '#D5E1DB' : '#68786D', dot: i === 2 ? '#FFFFFF' : 'transparent' })),
+      habits: [
+        card('Workout pagi', 'workout', 'Olahraga', 30, 30, 'menit', '07.00', ''),
+        card('Baca buku', 'book', 'Belajar', 6, 15, 'halaman', '20.00', 'Baru sampai bab 3. Lanjut setelah makan malam.'),
+        card('Buat konten', 'content', 'Kreativitas', 0, 1, 'konten', '19.00', '')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

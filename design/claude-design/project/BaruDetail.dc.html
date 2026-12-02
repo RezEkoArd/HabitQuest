@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Detail habit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<main style="width: 390px; height: 1480px; box-sizing: border-box; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 16px; background: #F3F7EF; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<header style="display: flex; align-items: center; justify-content: space-between">
+<a href="BaruHariIni.dc.html" aria-label="Kembali" style="width: 44px; height: 44px; display: flex; align-items: center"><dc-import name="Ikon" glyph="left" color="#17301F" size="26" weight="2.2" hint-size="26px,26px"></dc-import></a>
+<a href="BaruEdit.dc.html" style="height: 44px; padding: 0 16px; border-radius: 16px; background: #FFFFFF; color: #1F6B45; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; text-decoration: none"><dc-import name="Ikon" glyph="edit" color="#1F6B45" size="18" weight="2" hint-size="18px,18px"></dc-import><span>Edit habit</span></a>
+</header>
+<section style="padding: 20px; border-radius: 24px; background: #123D29; color: #F1F7EC; display: flex; align-items: center; gap: 14px">
+<dc-import name="Tanaman" tahap="3" size="116" tanah="#2C5A41" hint-size="116px,116px"></dc-import>
+<div style="flex: 1 1 0"><h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.6px">Baca buku</h1><p style="margin: 4px 0 14px; font-size: 14px; line-height: 20px; color: #C4D8C6">Belajar · Setiap hari</p><div style="height: 10px; border-radius: 5px; background: #2C5A41"><div style="width: 46.6%; height: 10px; border-radius: 5px; background: #F5B83D"></div></div><p style="margin: 8px 0 0; font-size: 13px; line-height: 18px; font-weight: 600">14 dari 30 hari menuju mekar</p></div>
+</section>
+<section style="padding: 16px; border: 1px solid #DFE8DA; border-radius: 20px; background: #FFFFFF; display: flex; align-items: center; gap: 12px">
+<div style="flex-grow: 1"><p style="margin: 0; font-size: 13px; line-height: 18px; color: #55675A">Hari ini</p><p style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">6 / 15 halaman</p></div>
+<a href="BaruCatat.dc.html" style="height: 50px; padding: 0 20px; border-radius: 16px; background: #1F6B45; color: #FFFFFF; display: flex; align-items: center; font-size: 15px; font-weight: 800; text-decoration: none">Catat progres</a>
+</section>
+<section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{ stats }}" as="s" hint-placeholder-count="3"><div style="padding: 14px 12px; border: 1px solid #DFE8DA; border-radius: 18px; background: #FFFFFF"><p style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">{{ s.v }}</p><p style="margin: 2px 0 0; font-size: 13px; line-height: 18px; color: #55675A">{{ s.l }}</p></div></sc-for>
+</section>
+<section style="padding: 18px 16px; border: 1px solid #DFE8DA; border-radius: 24px; background: #FFFFFF; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between"><button type="button" aria-label="Bulan sebelumnya" style="width: 44px; height: 44px; padding: 10px; border: 0; background: transparent"><dc-import name="Ikon" glyph="left" color="#17301F" size="24" weight="2.2" hint-size="24px,24px"></dc-import></button><h2 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 800">November 2026</h2><button type="button" aria-label="Bulan berikutnya" disabled style="width: 44px; height: 44px; padding: 10px; border: 0; background: transparent"><dc-import name="Ikon" glyph="right" color="#A9B7AB" size="24" weight="2.2" hint-size="24px,24px"></dc-import></button></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 12px; line-height: 16px; font-weight: 600; color: #55675A"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="42"><button type="button" onClick="{{ d.pick }}" disabled="{{ d.off }}" aria-label="{{ d.aria }}" style="height: 44px; padding: 0; box-sizing: border-box; border: {{ d.bd }}; border-radius: 14px; background: {{ d.bg }}; color: {{ d.fg }}; outline: {{ d.ring }}; outline-offset: 1px; font: 700 14px 'Plus Jakarta Sans', sans-serif">{{ d.t }}</button></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; line-height: 18px; color: #55675A">
+<span style="display: flex; align-items: center; gap: 6px"><i style="width: 14px; height: 14px; border-radius: 5px; background: #1F6B45"></i><span>Selesai</span></span>
+<span style="display: flex; align-items: center; gap: 6px"><i style="width: 10px; height: 10px; border: 2px solid #1F6B45; border-radius: 5px; background: #DCEFD9"></i><span>Sebagian</span></span>
+<span style="display: flex; align-items: center; gap: 6px"><i style="width: 10px; height: 10px; border: 2px dashed #8A9A8D; border-radius: 5px"></i><span>Terlewat</span></span>
+</div>
+<div style="padding: 14px; border-radius: 18px; background: #F3F7EF; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 15px; line-height: 20px; font-weight: 700"><span>{{ sel }} November</span><span>{{ selText }}</span></div>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #55675A">{{ note }}</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><button type="button" style="height: 46px; border: 2px solid #C9D8C6; border-radius: 14px; background: transparent; color: #1F6B45; font: 700 14px 'Plus Jakarta Sans', sans-serif">Koreksi</button><button type="button" style="height: 46px; border: 2px solid #C9D8C6; border-radius: 14px; background: transparent; color: #1F6B45; font: 700 14px 'Plus Jakarta Sans', sans-serif">{{ noteAct }}</button></div>
+</div>
+</section>
+<section style="padding: 4px 16px; border: 1px solid #DFE8DA; border-radius: 20px; background: #FFFFFF; display: flex; flex-direction: column">
+<button type="button" style="min-height: 60px; padding: 0; border: 0; border-bottom: 1px solid #DFE8DA; background: transparent; color: #17301F; display: flex; align-items: center; gap: 12px; font: 600 15px 'Plus Jakarta Sans', sans-serif"><dc-import name="Ikon" glyph="bell" color="#1F6B45" size="22" hint-size="22px,22px"></dc-import><span style="flex-grow: 1; text-align: left">Pengingat</span><span style="color: #55675A">20.00, setiap hari</span></button>
+<button type="button" style="min-height: 60px; padding: 0; border: 0; background: transparent; color: #17301F; display: flex; align-items: center; gap: 12px; font: 600 15px 'Plus Jakarta Sans', sans-serif"><dc-import name="Ikon" glyph="archive" color="#1F6B45" size="22" hint-size="22px,22px"></dc-import><span style="flex-grow: 1; text-align: left">Arsipkan habit</span></button>
+</section>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1480}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: 18 }; }
+  renderVals() {
+    const sel = this.state.sel, days = [], amt = (n) => n === 9 ? 0 : n === 12 ? 8 : n === 18 ? 6 : 15;
+    for (let i = 0; i < 6; i++) days.push({ t: '', off: true, aria: 'Kosong', bd: '0 solid transparent', bg: 'transparent', fg: 'transparent', ring: 'none' });
+    for (let n = 1; n <= 30; n++) {
+      const off = n < 2 || n > 18, a = off ? -1 : amt(n);
+      days.push({ t: n, off, pick: () => this.setState({ sel: n }), aria: n + ' November, ' + (off ? 'tidak ada catatan' : a === 15 ? 'selesai' : a > 0 ? 'sebagian' : 'terlewat'),
+        bg: a === 15 ? '#1F6B45' : a > 0 ? '#DCEFD9' : 'transparent', fg: a === 15 ? '#FFFFFF' : off ? '#8A9A8D' : '#17301F',
+        bd: a === 0 ? '2px dashed #8A9A8D' : a > 0 && a < 15 ? '2px solid #1F6B45' : '0 solid transparent', ring: n === sel ? '3px solid #F5B83D' : 'none' });
+    }
+    const a = amt(sel), note = sel === 18 ? 'Baru sampai bab 3. Lanjut setelah makan malam.' : '';
+    return { days, sel, selText: a + ' / 15 halaman', note: note || 'Belum ada catatan.', noteAct: note ? 'Edit catatan' : 'Tambah catatan',
+      stats: [{ v: '5 hari', l: 'Streak berjalan' }, { v: '7 hari', l: 'Streak terbaik' }, { v: '82%', l: 'Bulan ini, 14 dari 17' }] };
+  }
+}
+</script>
+</body>
+</html>

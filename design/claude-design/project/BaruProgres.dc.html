@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Progres semua habit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 1120px; display: flex; flex-direction: column; background: #F3F7EF; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<main style="flex-grow: 1; box-sizing: border-box; padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.6px">Progres semua habit</h1>
+<div style="padding: 4px; border-radius: 18px; background: #DFE8DA; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
+<button type="button" onClick="{{ pickWeek }}" aria-pressed="{{ week }}" style="height: 44px; border: 0; border-radius: 14px; background: {{ wBg }}; color: #17301F; font: 700 15px 'Plus Jakarta Sans', sans-serif">Minggu</button>
+<button type="button" onClick="{{ pickMonth }}" aria-pressed="{{ month }}" style="height: 44px; border: 0; border-radius: 14px; background: {{ mBg }}; color: #17301F; font: 700 15px 'Plus Jakarta Sans', sans-serif">Bulan</button>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between"><button type="button" aria-label="Periode sebelumnya" style="width: 44px; height: 44px; padding: 10px; border: 0; background: transparent"><dc-import name="Ikon" glyph="left" color="#17301F" size="24" weight="2.2" hint-size="24px,24px"></dc-import></button><span style="font-size: 15px; font-weight: 700">{{ range }}</span><button type="button" aria-label="Periode berikutnya" disabled style="width: 44px; height: 44px; padding: 10px; border: 0; background: transparent"><dc-import name="Ikon" glyph="right" color="#A9B7AB" size="24" weight="2.2" hint-size="24px,24px"></dc-import></button></div>
+<section style="padding: 20px; border-radius: 24px; background: #123D29; color: #F1F7EC; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px"><div><p style="margin: 0; font-size: 52px; line-height: 54px; font-weight: 800; letter-spacing: -2px">{{ pct }}</p><p style="margin: 4px 0 0; font-size: 15px; line-height: 20px; color: #C4D8C6">{{ done }}</p></div><sc-if value="{{ week }}" hint-placeholder-val="{{ true }}"><span style="padding: 8px 12px; border-radius: 12px; background: #F5B83D; color: #3B2500; font-size: 13px; line-height: 18px; font-weight: 800">Naik 12 poin</span></sc-if></div>
+<div style="height: 130px; display: grid; grid-template-columns: {{ cols }}; gap: 8px">
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="7"><div style="display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 600"><span style="color: #C4D8C6">{{ b.v }}</span><div style="flex-grow: 1; width: 100%; border-radius: 10px; background: #2C5A41; display: flex; align-items: flex-end"><div style="width: 100%; height: {{ b.h }}; border-radius: 10px; background: #A5D678"></div></div><span>{{ b.t }}</span></div></sc-for>
+</div>
+</section>
+<section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="padding: 16px; border: 1px solid #DFE8DA; border-radius: 20px; background: #FFFFFF"><p style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 800">{{ active }}</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #55675A">Hari aktif</p></div>
+<div style="padding: 16px; border: 1px solid #DFE8DA; border-radius: 20px; background: #FFFFFF"><p style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 800">{{ xp }}</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #55675A">XP didapat</p></div>
+</section>
+<h2 style="margin: 8px 0 0; font-size: 18px; line-height: 24px; font-weight: 800">Per habit</h2>
+<section style="padding: 4px 16px; border: 1px solid #DFE8DA; border-radius: 24px; background: #FFFFFF; display: flex; flex-direction: column">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+<a href="BaruDetail.dc.html" style="min-height: 72px; border-bottom: 1px solid {{ r.line }}; color: #17301F; display: flex; align-items: center; gap: 12px; text-decoration: none"><span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: {{ r.tint }}; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="{{ r.icon }}" color="{{ r.col }}" size="24" hint-size="24px,24px"></dc-import></span><span style="flex-grow: 1; display: flex; flex-direction: column"><span style="font-size: 16px; line-height: 21px; font-weight: 700">{{ r.t }}</span><span style="font-size: 13px; line-height: 18px; color: #55675A">{{ r.s }}</span></span><span style="font-size: 18px; font-weight: 800">{{ r.p }}</span><dc-import name="Ikon" glyph="right" color="#55675A" size="20" weight="2" hint-size="20px,20px"></dc-import></a>
+</sc-for>
+</section>
+</main>
+<dc-import name="BaruNav" aktif="progress" hint-size="390px,80px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { m: false }; }
+  renderVals() {
+    const m = this.state.m;
+    const bar = (t, a, n) => ({ t, v: n ? a + '/' + n : '–', h: n ? (a / n * 100) + '%' : '0%' });
+    const H = { w: ['Workout pagi', 'workout', '#FDEBD8', '#A34A08'], b: ['Baca buku', 'book', '#E1EDFA', '#1E5FA8'], k: ['Buat konten', 'content', '#F1E6F8', '#7A3FA0'], g: ['Belajar gitar', 'content', '#E9EEE7', '#55675A'] };
+    const row = (id, a, n, last) => ({ t: H[id][0], icon: H[id][1], tint: H[id][2], col: H[id][3], s: a + ' dari ' + n + ' hari' + (id === 'g' ? ' · Diarsipkan' : ''), p: Math.floor(a / n * 100) + '%', line: last ? 'transparent' : '#DFE8DA' });
+    return {
+      week: !m, month: m, wBg: m ? 'transparent' : '#FFFFFF', mBg: m ? '#FFFFFF' : 'transparent', pickWeek: () => this.setState({ m: false }), pickMonth: () => this.setState({ m: true }),
+      range: m ? 'November 2026' : '16–22 November 2026', pct: m ? '73%' : '62%', done: m ? '31 dari 42 target selesai' : '5 dari 8 target selesai', active: m ? '16 hari' : '3 hari', xp: m ? '620' : '100',
+      cols: m ? 'repeat(4, minmax(0, 1fr))' : 'repeat(7, minmax(0, 1fr))',
+      bars: m ? [bar('2–8', 16, 19), bar('9–15', 10, 15), bar('16–22', 5, 8), bar('23–30', 0, 0)] : [bar('Sen', 2, 3), bar('Sel', 2, 2), bar('Rab', 1, 3), bar('Kam', 0, 0), bar('Jum', 0, 0), bar('Sab', 0, 0), bar('Min', 0, 0)],
+      rows: m ? [row('w', 7, 8), row('b', 14, 17), row('k', 8, 13), row('g', 2, 4, true)] : [row('w', 2, 2), row('b', 2, 3), row('k', 1, 3, true)]
+    };
+  }
+}
+</script>
+</body>
+</html>

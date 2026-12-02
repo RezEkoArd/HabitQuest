@@ -128,7 +128,8 @@ class HabitFeatureUiTest {
             id = habitId
             repo.correctProgress(habitId, LocalDate.now(), 1)
             context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-            tap("Catatan Habit uji UI")
+            tap("Habit uji UI, 1 dari 3 km")
+            tap("Catatan")
             withTimeout(5_000) {
                 while (true) {
                     val input = tree().firstOrNull { it.isEditable }

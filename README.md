@@ -33,7 +33,7 @@ Dokumen ini menjelaskan penggunaan fitur yang tersedia pada versi saat ini. Bagi
 2. Di halaman **Kita kenalan dulu.**, masukkan **Nama panggilan**, maksimal 30 karakter.
 3. Tekan **Mulai perjalanan**.
 4. Aplikasi membuka **Hari Ini** dengan daftar habit kosong, 0 XP, dan level 1.
-5. Tekan **Buat habit pertama** untuk memulai.
+5. Tekan **Tanam habit pertama** untuk memulai.
 
 Nama tersimpan dan digunakan pada sapaan serta Profil. Saat aplikasi dibuka kembali, kamu tidak perlu mengisi nama lagi. Tidak ada habit atau progres contoh yang dibuat otomatis.
 
@@ -45,16 +45,27 @@ Gunakan navigasi di bagian bawah aplikasi.
 
 | Halaman | Kegunaan |
 | --- | --- |
-| **Hari Ini** | Melihat habit yang dijadwalkan hari ini, mencatat aktivitas, mengoreksi progres, dan menulis catatan |
+| **Hari Ini** | Melihat kebun dan habit hari ini, menyelesaikan atau mencatat aktivitas, dan meninjau hari lain di minggu berjalan |
 | **Progres** | Melihat ringkasan semua habit, memilih habit, dan meninjau kalender serta riwayat per tanggal |
 | **Profil** | Melihat XP, level, badge, statistik, mengganti nama, mengelola habit, dan membuat/memulihkan backup |
 
-Deretan tanggal mingguan pada **Hari Ini** menunjukkan minggu berjalan dan menandai tanggal hari ini. Untuk meninjau tanggal lain, gunakan kalender pada **Progres**.
+Deretan tanggal pada **Hari Ini** menunjukkan jumlah habit selesai setiap hari di minggu berjalan. Tekan tanggal yang sudah lewat untuk melihat dan melengkapi habit tanggal itu; tekan tab **Hari Ini** untuk kembali. Untuk tanggal sebelum minggu ini, gunakan kalender pada **Progres**.
+
+### Kebun
+
+Setiap habit memiliki satu tanaman yang tumbuh mengikuti jumlah hari selesai sejak habit dibuat. Tanaman tampil redup sampai target hari itu selesai. Hari terlewat tidak membuat tanaman layu atau mundur; tahap hanya bisa turun jika progres yang sudah selesai dikoreksi menjadi belum selesai.
+
+| Tahap | Hari selesai |
+| --- | --- |
+| Tunas | 0–6 |
+| Daun | 7–13 |
+| Kuncup | 14–29 |
+| Mekar | 30 ke atas |
 
 ## Membuat habit dan memilih hari
 
 1. Buka **Hari Ini**.
-2. Tekan **Buat habit pertama** atau **Buat habit baru**.
+2. Tekan **Tanam habit pertama** atau **Tambah habit**.
 3. Isi **Nama habit**, maksimal 60 karakter.
 4. Pilih kategori: **Olahraga**, **Belajar**, **Kreativitas**, atau **Personal**.
 5. Isi **Target harian** dengan angka bulat 1–10.000 dan **Satuan**, maksimal 20 karakter.
@@ -76,8 +87,12 @@ Habit muncul di **Hari Ini** hanya pada hari pelaksanaannya. Jika hari ini tidak
 
 ## Mencatat progres hari ini
 
+**Jika target sudah selesai:** tekan tombol centang pada kartu habit. Seluruh sisa target langsung tercatat. Salah tekan? Pilih **Batalkan** pada pesan yang muncul.
+
+**Jika baru sebagian:**
+
 1. Buka **Hari Ini**, lalu cari habit yang dikerjakan.
-2. Tekan tombol **+** pada kartu habit.
+2. Tekan tombol **+** pada kartu habit. Tombol ini tidak tampil untuk target 1.
 3. Masukkan **jumlah tambahan** aktivitas yang baru selesai. Tombol **+1**, **+5**, dan **+10** mengisi angka tambahan pada form.
 4. Tekan **Simpan progres**.
 5. Periksa angka progres dan batang pencapaian pada kartu.
@@ -92,9 +107,9 @@ Saat berganti tanggal, progres harian berikutnya dimulai dari nol. Catatan hari 
 
 Gunakan koreksi jika salah memasukkan jumlah atau ingin melengkapi catatan progres tanggal lampau.
 
-**Untuk hari ini:** buka kartu habit di **Hari Ini**, lalu tekan **Koreksi progres**.
+**Untuk minggu berjalan:** buka **Hari Ini**, pilih tanggalnya bila perlu, tekan kartu habit, lalu pilih **Koreksi progres**.
 
-**Untuk tanggal lampau:** buka **Progres**, pilih habit, pilih tanggal pada kalender, lalu tekan **Koreksi progres tanggal ini**. Tanggal harus sudah tiba, tidak mendahului pembuatan habit, dan dijadwalkan atau masih memiliki progres tersimpan.
+**Untuk tanggal lain:** buka **Progres**, pilih habit, pilih tanggal pada kalender, lalu tekan **Koreksi progres tanggal ini**. Tanggal harus sudah tiba, tidak mendahului pembuatan habit, dan dijadwalkan atau masih memiliki progres tersimpan.
 
 1. Isi **Jumlah akhir** yang benar, dari 0 sampai target tanggal tersebut.
 2. Tekan **Simpan koreksi**.
@@ -106,7 +121,7 @@ Koreksi menjadi selesai memberi 20 XP pada tanggal tersebut. Koreksi dari selesa
 
 ## Menulis dan menghapus catatan
 
-**Catatan hari ini:** buka **Hari Ini → Catatan** atau **Edit catatan** pada kartu habit.
+**Catatan minggu berjalan:** buka **Hari Ini**, pilih tanggalnya bila perlu, tekan kartu habit, lalu pilih **Catatan**.
 
 **Catatan tanggal lain:** buka **Progres**, pilih habit dan tanggal kalender, lalu tekan **Tambah catatan tanggal ini** atau **Edit catatan tanggal ini**.
 
@@ -114,7 +129,7 @@ Koreksi menjadi selesai memberi 20 XP pada tanggal tersebut. Koreksi dari selesa
 2. Tekan **Simpan catatan**.
 3. Buka kembali tombol catatan jika ingin mengubahnya.
 
-Catatan maksimal 2.000 karakter dan tersimpan terpisah untuk setiap habit dan tanggal. Kamu dapat menulis pada hari istirahat atau riwayat habit arsip, mulai tanggal pembuatan habit sampai hari ini. Catatan singkat muncul pada kartu Hari Ini; catatan tanggal terpilih juga dapat dibaca pada Progres.
+Catatan maksimal 2.000 karakter dan tersimpan terpisah untuk setiap habit dan tanggal. Kamu dapat menulis pada hari istirahat atau riwayat habit arsip, mulai tanggal pembuatan habit sampai hari ini. Potongan catatan muncul pada pilihan habit di Hari Ini; catatan tanggal terpilih juga dapat dibaca pada Progres.
 
 Untuk menghapus, kosongkan seluruh teks lalu tekan **Simpan catatan**. Menulis atau menghapus catatan tidak mengubah progres, XP, atau streak. Catatan ikut disimpan dalam backup.
 
@@ -122,9 +137,9 @@ Untuk menghapus, kosongkan seluruh teks lalu tekan **Simpan catatan**. Menulis a
 
 Buka editor melalui salah satu akses berikut:
 
-- **Hari Ini → Edit habit** pada kartu.
+- **Hari Ini → tekan kartu habit → Edit habit**.
 - **Progres → pilih habit → Edit habit**.
-- **Profil → Kelola habit dan arsip → tekan nama habit**.
+- **Profil → Kelola habit dan arsip**, atau **Hari Ini → Kelola**, lalu tekan nama habit.
 
 1. Ubah nama, kategori, target, atau hari pelaksanaan.
 2. Pastikan minimal satu hari dipilih.
@@ -134,7 +149,7 @@ Buka editor melalui salah satu akses berikut:
 
 Contoh: target membaca hari ini 15 halaman, lalu kamu menggantinya menjadi 20. Target hari ini tetap 15, sedangkan mulai besok menjadi 20 pada hari yang dijadwalkan.
 
-Satuan tidak dapat diubah setelah habit dibuat, agar total riwayat tetap dapat dijumlahkan. Jam pengingat diubah melalui ikon lonceng atau pengaturan pengingat, bukan melalui editor ini.
+Satuan tidak dapat diubah setelah habit dibuat, agar total riwayat tetap dapat dijumlahkan. Jam pengingat diubah melalui **Pengingat** pada pilihan habit atau halaman Progres, bukan melalui editor ini.
 
 ## Mengatur urutan habit
 
@@ -167,7 +182,7 @@ Jadwal diaktifkan kembali **mulai besok**, sesuai hari pelaksanaannya. Hari sela
 
 ### Mengubah atau mematikan jam pengingat
 
-1. Pada kartu **Hari Ini**, tekan ikon lonceng atau **Atur pengingat**. Akses pengaturan juga tersedia pada bagian pengingat di **Progres** untuk habit yang dipilih.
+1. Pada **Hari Ini**, tekan kartu habit, lalu pilih **Pengingat**. Akses pengaturan juga tersedia pada bagian pengingat di **Progres** untuk habit yang dipilih.
 2. Aktifkan pengingat dan isi jam `HH:mm`, misalnya `07:00` atau `20:30`.
 3. Tekan **Simpan pengingat**.
 4. Untuk mematikan, nonaktifkan sakelar lalu tekan **Simpan pengingat**.
@@ -316,7 +331,7 @@ Menghapus data aplikasi atau uninstall menghapus database lokal. Pemulihan setel
 | Target baru belum terlihat hari ini | Perubahan target berlaku besok; target hari ini dan riwayat lama tetap memakai versi sebelumnya. |
 | Salah memasukkan angka | Gunakan Koreksi progres dan isi jumlah akhir yang benar. |
 | XP atau level turun | Periksa koreksi progres atau backup yang baru dipulihkan. Target yang dikoreksi menjadi belum selesai tidak lagi menyumbang 20 XP. |
-| Pengingat tidak muncul | Periksa jam, hari pelaksanaan, status arsip, dan apakah target sudah selesai. Gunakan Atur izin notifikasi di Hari Ini atau pengaturan notifikasi Android; buka kembali aplikasi setelah Paksa berhenti. |
+| Pengingat tidak muncul | Periksa jam, hari pelaksanaan, status arsip, dan apakah target sudah selesai. Tekan Izinkan pada pemberitahuan di Hari Ini atau pengaturan notifikasi Android; buka kembali aplikasi setelah Paksa berhenti. |
 | Pengingat terlambat | Waktu alarm dapat bergeser karena penghemat baterai Android. |
 | Snooze menjelang tengah malam tidak muncul | Snooze tidak dijadwalkan jika melewati tanggal target. |
 | Tidak bisa mengisi progres tanggal mendatang | Pencatatan/koreksi hanya untuk tanggal yang sudah tiba, mulai tanggal pembuatan habit. |
@@ -365,12 +380,13 @@ APK debug: `app/build/outputs/apk/debug/app-debug.apk`. `build.ps1` memakai Java
 
 ## Verifikasi
 
-- Build APK dan 27 unit test berhasil. Lint selesai dengan 0 error, 14 warning, dan 2 hint.
+- Build APK dan 34 unit test berhasil. Lint selesai dengan 0 error, 13 warning, dan 2 hint.
 - 23 pengujian Android berhasil di emulator: penyimpanan lokal, migrasi 1 → 2 → 3 → 4, pengingat/snooze, edit/arsip, koreksi XP, jadwal hari, nama profil, catatan, urutan, serta backup/restore dan penolakan backup tidak valid.
 - Uji antarmuka mencakup menyimpan catatan, pilihan ringkasan mingguan/bulanan, edit nama, ekspor file backup, pembatalan restore, dan pemulihan beserta catatan. Pemilih dokumen menerima URI file cache pengujian; tidak menyentuh penyimpanan dokumen pengguna.
 - Pengujian menggunakan database sementara atau habit sementara yang dibersihkan setelah pengujian; tidak membuat data contoh permanen.
 - Screenshot halaman sambutan: [welcome.png](docs/screenshots/welcome.png).
 - Screenshot tampilan awal kosong: [today-empty.png](docs/screenshots/today-empty.png).
+- Screenshot Hari Ini dengan kebun (data contoh di emulator sementara): [today-garden.png](docs/screenshots/today-garden.png).
 - Uji alur onboarding sebelumnya lulus: mengisi nama, masuk ke Hari Ini kosong, memeriksa Progres/Profil bernilai nol, membuka form habit pertama, dan membuka ulang proses aplikasi tanpa mengulang onboarding.
 - Screenshot lama `today.png`, `progress.png`, dan `profile.png` mendokumentasikan prototipe sebelum data contoh dihapus.
 

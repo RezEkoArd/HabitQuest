@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Notifikasi dan status sekarang</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1424px; height: 480px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; background: #DDE2D8; color: #203B2E; font-family: Roboto, sans-serif">
+
+<div style="display: flex; flex-direction: column; gap: 16px">
+<section style="padding: 16px; border-radius: 24px; background: #FFFFFF; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #68786D"><dc-import name="Ikon" glyph="sprout" size="18" hint-size="18px,18px"></dc-import><span>HabitQuest · 20.00</span></div>
+<h3 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 500">Waktunya: Baca buku</h3>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #4D5E53">Sudah 6 dari 15 halaman. Tinggal 9 halaman lagi!</p>
+<div style="display: flex; gap: 8px"><button type="button" style="height: 44px; padding: 0 8px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Tunda 10 menit</button><button type="button" style="height: 44px; padding: 0 8px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Tunda 30 menit</button></div>
+</section>
+<section style="padding: 16px; border-radius: 24px; background: #FFFFFF; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #68786D"><dc-import name="Ikon" glyph="sprout" size="18" hint-size="18px,18px"></dc-import><span>HabitQuest · 19.00</span></div>
+<h3 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 500">Waktunya: Buat konten</h3>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #4D5E53">Target hari ini: 1 konten. Yuk, mulai langkah kecilmu!</p>
+<div style="display: flex; gap: 8px"><button type="button" style="height: 44px; padding: 0 8px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Tunda 10 menit</button><button type="button" style="height: 44px; padding: 0 8px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Tunda 30 menit</button></div>
+</section>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 16px; font-size: 13px; line-height: 19px">
+<div role="status" style="padding: 14px 16px; border-radius: 4px; background: #313330; color: #F3F4EF">Target tercapai! +20 XP untuk langkah baikmu.</div>
+<div role="status" style="padding: 14px 16px; border-radius: 4px; background: #313330; color: #F3F4EF">Progres tersimpan. Lanjutkan ritmemu!</div>
+<div role="status" style="padding: 14px 16px; border-radius: 4px; background: #313330; color: #F3F4EF">Perubahan belum tersimpan. Silakan coba lagi.</div>
+<div role="status" style="padding: 6px 8px 6px 16px; border-radius: 4px; background: #313330; color: #F3F4EF; display: flex; align-items: center; gap: 8px"><span>Habit tetap tersimpan. Izinkan notifikasi untuk menerima pengingat.</span><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #C7DEA4; font: 500 13px Roboto, sans-serif">Pengaturan</button></div>
+</div>
+
+<section style="padding: 28px; border-radius: 24px; background: #F6F7F2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+<dc-import name="Ikon" glyph="sprout" size="48" hint-size="48px,48px"></dc-import>
+<p style="margin: 20px 0 15px; font-size: 14px; line-height: 21px">Data lokal belum bisa dibuka. Coba lagi tanpa menghapus data aplikasi.</p>
+<button type="button" style="height: 48px; padding: 0 24px; border: 0; border-radius: 24px; background: #2D684B; color: #FFFFFF; font: 500 13px Roboto, sans-serif">Coba lagi</button>
+</section>
+
+<section style="padding: 32px; border-radius: 24px; background: #F6F7F2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+<dc-import name="Ikon" glyph="chart" size="48" hint-size="48px,48px"></dc-import>
+<h3 style="margin: 18px 0 8px; font-size: 23px; line-height: 29px; font-weight: 600">Belum ada progres</h3>
+<p style="margin: 0; font-size: 14px; line-height: 21px; color: #68786D">Mulai satu kebiasaan untuk melihat progresmu.</p>
+<button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Buka Hari Ini</button>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1424,"height":480}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

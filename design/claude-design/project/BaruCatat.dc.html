@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Catat sebagian</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; justify-content: flex-end; background: #5F7166; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<section role="dialog" aria-label="Catat progres Baca buku" style="padding: 12px 20px 24px; border-radius: 32px 32px 0 0; background: #FFFFFF; display: flex; flex-direction: column; gap: 20px">
+<span style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #C5D2C3"></span>
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 48px; height: 48px; border-radius: 16px; background: #E1EDFA; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="book" color="#1E5FA8" size="26" hint-size="26px,26px"></dc-import></span>
+<div style="flex-grow: 1"><h1 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Baca buku</h1><p style="margin: 0; font-size: 14px; line-height: 20px; color: #55675A">Sudah 6 dari 15 halaman</p></div>
+<a href="BaruHariIni.dc.html" aria-label="Tutup" style="width: 44px; height: 44px; border-radius: 16px; background: #F3F7EF; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="close" color="#17301F" size="22" weight="2.2" hint-size="22px,22px"></dc-import></a>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<button type="button" onClick="{{ minus }}" aria-label="Kurangi satu halaman" style="width: 60px; height: 60px; padding: 0; border: 2px solid #DFE8DA; border-radius: 20px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="minus" color="#1F6B45" size="26" weight="2.4" hint-size="26px,26px"></dc-import></button>
+<div aria-live="polite" style="text-align: center"><p style="margin: 0; font-size: 60px; line-height: 64px; font-weight: 800; letter-spacing: -2px">+{{ n }}</p><p style="margin: 0; font-size: 15px; line-height: 20px; color: #55675A">halaman</p></div>
+<button type="button" onClick="{{ plus }}" aria-label="Tambah satu halaman" style="width: 60px; height: 60px; padding: 0; border: 2px solid #DFE8DA; border-radius: 20px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="plus" color="#1F6B45" size="26" weight="2.4" hint-size="26px,26px"></dc-import></button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<button type="button" onClick="{{ plus5 }}" style="height: 48px; border: 0; border-radius: 16px; background: #E0F0E0; color: #174F33; font: 700 15px 'Plus Jakarta Sans', sans-serif">+5</button>
+<button type="button" onClick="{{ rest }}" style="height: 48px; border: 0; border-radius: 16px; background: #E0F0E0; color: #174F33; font: 700 15px 'Plus Jakarta Sans', sans-serif">Sisa 9</button>
+<button type="button" onClick="{{ reset }}" style="height: 48px; border: 0; border-radius: 16px; background: #F3F7EF; color: #55675A; font: 700 15px 'Plus Jakarta Sans', sans-serif">Ulang</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 12px; border-radius: 6px; background: #DFE8DA"><div style="width: {{ pct }}; height: 12px; border-radius: 6px; background: #1F6B45"></div></div><div style="display: flex; justify-content: space-between; font-size: 14px; line-height: 20px"><span style="font-weight: 700">{{ total }} / 15 halaman</span><span style="color: #55675A">{{ hint }}</span></div></div>
+<a href="BaruHariIni.dc.html" style="height: 56px; border-radius: 18px; background: #1F6B45; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; text-decoration: none">Simpan progres</a>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { n: 1 }; }
+  renderVals() {
+    const n = this.state.n, set = (v) => () => this.setState({ n: Math.max(1, Math.min(9, v)) });
+    return { n, total: 6 + n, pct: ((6 + n) / 15 * 100) + '%', hint: n === 9 ? 'Target tercapai, +20 XP' : (9 - n) + ' lagi untuk +20 XP', plus: set(n + 1), minus: set(n - 1), plus5: set(n + 5), rest: set(9), reset: set(1) };
+  }
+}
+</script>
+</body>
+</html>

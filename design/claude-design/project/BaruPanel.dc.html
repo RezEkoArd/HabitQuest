@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Panel bawah dan notifikasi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1560px; height: 1120px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto auto; align-content: start; align-items: start; gap: 40px 32px; background: #C9D6C8; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+
+<section style="padding: 24px 20px 20px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 16px">
+<div><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Koreksi progres</h2><p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #55675A">Baca buku, 12 November</p></div>
+<div style="display: flex; align-items: center; justify-content: space-between"><button type="button" aria-label="Kurangi" style="width: 56px; height: 56px; padding: 0; border: 2px solid #DFE8DA; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="minus" color="#1F6B45" size="24" weight="2.4" hint-size="24px,24px"></dc-import></button><div style="text-align: center"><p style="margin: 0; font-size: 48px; line-height: 52px; font-weight: 800; letter-spacing: -1.5px">15</p><p style="margin: 0; font-size: 14px; color: #55675A">dari 15 halaman</p></div><button type="button" aria-label="Tambah" style="width: 56px; height: 56px; padding: 0; border: 2px solid #DFE8DA; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="plus" color="#1F6B45" size="24" weight="2.4" hint-size="24px,24px"></dc-import></button></div>
+<p style="margin: 0; padding: 12px 14px; border-radius: 14px; background: #FDF0CF; color: #4A3100; font-size: 14px; line-height: 20px; font-weight: 600">Sebelumnya 8 halaman. XP bertambah 20.</p>
+<button type="button" style="height: 54px; border: 0; border-radius: 18px; background: #1F6B45; color: #FFFFFF; font: 800 16px 'Plus Jakarta Sans', sans-serif">Simpan koreksi</button>
+</section>
+
+<section style="padding: 24px 20px 20px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 16px">
+<div><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Catatan</h2><p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #55675A">Baca buku, hari ini</p></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 18px; color: #55675A"><textarea aria-label="Isi catatan" rows="5" style="box-sizing: border-box; width: 100%; padding: 16px; border: 2px solid #1F6B45; border-radius: 18px; background: #FFFFFF; color: #17301F; resize: none; font: 500 16px/24px 'Plus Jakarta Sans', sans-serif">Baru sampai bab 3. Lanjut setelah makan malam.</textarea><span>46 dari 2.000 karakter</span></label>
+<button type="button" style="height: 54px; border: 0; border-radius: 18px; background: #1F6B45; color: #FFFFFF; font: 800 16px 'Plus Jakarta Sans', sans-serif">Simpan catatan</button>
+<button type="button" style="height: 44px; border: 0; background: transparent; color: #A12B1D; font: 700 15px 'Plus Jakarta Sans', sans-serif">Hapus catatan</button>
+</section>
+
+<section style="padding: 24px 20px 20px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 16px">
+<div><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Pengingat</h2><p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #55675A">Workout pagi, setiap Sen, Rab, Jum</p></div>
+<div style="padding: 10px 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 34px; font-weight: 800"><button type="button" aria-label="Ubah jam" style="width: 92px; height: 72px; border: 0; border-radius: 20px; background: #E0F0E0; color: #174F33; font: 800 36px 'Plus Jakarta Sans', sans-serif">07</button><span>.</span><button type="button" aria-label="Ubah menit" style="width: 92px; height: 72px; border: 0; border-radius: 20px; background: #E0F0E0; color: #174F33; font: 800 36px 'Plus Jakarta Sans', sans-serif">00</button></div>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #55675A">Tidak muncul jika target sudah selesai. Waktunya bisa sedikit bergeser karena penghemat baterai.</p>
+<button type="button" style="height: 54px; border: 0; border-radius: 18px; background: #1F6B45; color: #FFFFFF; font: 800 16px 'Plus Jakarta Sans', sans-serif">Simpan pengingat</button>
+<button type="button" style="height: 44px; border: 0; background: transparent; color: #1F6B45; font: 700 15px 'Plus Jakarta Sans', sans-serif">Matikan pengingat</button>
+</section>
+
+<section style="padding: 24px 20px 20px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Arsipkan Workout pagi?</h2>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #55675A">Habit tidak muncul lagi di Hari Ini dan pengingatnya berhenti. Riwayat dan XP tetap tersimpan.</p>
+<button type="button" style="height: 54px; border: 0; border-radius: 18px; background: #1F6B45; color: #FFFFFF; font: 800 16px 'Plus Jakarta Sans', sans-serif">Arsipkan</button>
+<button type="button" style="height: 44px; border: 0; background: transparent; color: #1F6B45; font: 700 15px 'Plus Jakarta Sans', sans-serif">Batal</button>
+</section>
+
+<section style="padding: 24px 20px 20px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Ganti dengan backup ini?</h2>
+<dl style="margin: 0; padding: 4px 16px; border-radius: 18px; background: #F3F7EF; font-size: 15px; line-height: 20px"><div style="padding: 12px 0; border-bottom: 1px solid #DFE8DA; display: flex; justify-content: space-between"><dt style="color: #55675A">Profil</dt><dd style="margin: 0; font-weight: 700">Rezek</dd></div><div style="padding: 12px 0; border-bottom: 1px solid #DFE8DA; display: flex; justify-content: space-between"><dt style="color: #55675A">Habit</dt><dd style="margin: 0; font-weight: 700">4, termasuk 1 arsip</dd></div><div style="padding: 12px 0; display: flex; justify-content: space-between"><dt style="color: #55675A">Catatan harian</dt><dd style="margin: 0; font-weight: 700">33</dd></div></dl>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #A12B1D; font-weight: 600">Semua data di perangkat ini akan diganti.</p>
+<button type="button" style="height: 54px; border: 0; border-radius: 18px; background: #A12B1D; color: #FFFFFF; font: 800 16px 'Plus Jakarta Sans', sans-serif">Ganti dan pulihkan</button>
+<button type="button" style="height: 50px; border: 2px solid #C9D8C6; border-radius: 18px; background: transparent; color: #1F6B45; font: 700 15px 'Plus Jakarta Sans', sans-serif">Backup data sekarang dulu</button>
+<button type="button" style="height: 44px; border: 0; background: transparent; color: #1F6B45; font: 700 15px 'Plus Jakarta Sans', sans-serif">Batal</button>
+</section>
+
+<section style="padding: 24px 20px 20px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 14px"><span style="width: 64px; height: 64px; flex-shrink: 0; border-radius: 32px; background: #E9EEE7; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="lock" color="#55675A" size="30" weight="2" hint-size="30px,30px"></dc-import></span><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">30 hari tumbuh</h2></div>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #55675A">Selesaikan habit yang sama di 30 hari. Tidak harus berturut-turut.</p>
+<div><div style="height: 12px; border-radius: 6px; background: #DFE8DA"><div style="width: 46.6%; height: 12px; border-radius: 6px; background: #1F6B45"></div></div><p style="margin: 8px 0 0; font-size: 14px; line-height: 20px; font-weight: 700">14 dari 30 hari, Baca buku</p></div>
+<button type="button" style="height: 54px; border: 0; border-radius: 18px; background: #E0F0E0; color: #174F33; font: 800 16px 'Plus Jakarta Sans', sans-serif">Tutup</button>
+</section>
+
+<section style="padding: 24px 20px 20px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Nama panggilan</h2>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 18px; color: #55675A"><input type="text" aria-label="Nama panggilan" maxlength="30" value="Rezek" style="box-sizing: border-box; width: 100%; height: 56px; padding: 0 18px; border: 2px solid #1F6B45; border-radius: 18px; background: #FFFFFF; color: #17301F; font: 600 17px 'Plus Jakarta Sans', sans-serif"><span>Maksimal 30 karakter</span></label>
+<button type="button" style="height: 54px; border: 0; border-radius: 18px; background: #1F6B45; color: #FFFFFF; font: 800 16px 'Plus Jakarta Sans', sans-serif">Simpan nama</button>
+</section>
+
+<div style="display: flex; flex-direction: column; gap: 16px">
+<section style="padding: 18px; border-radius: 24px; background: #FFFFFF; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #55675A"><dc-import name="Ikon" glyph="sprout" color="#1F6B45" size="18" weight="2" hint-size="18px,18px"></dc-import><span>HabitQuest, 20.00</span></div>
+<h2 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 800">Waktunya baca buku</h2>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #55675A">Tinggal 9 halaman lagi untuk hari ini.</p>
+<div style="display: flex; gap: 16px"><button type="button" style="height: 44px; padding: 0; border: 0; background: transparent; color: #1F6B45; font: 700 14px 'Plus Jakarta Sans', sans-serif">Tunda 10 menit</button><button type="button" style="height: 44px; padding: 0; border: 0; background: transparent; color: #1F6B45; font: 700 14px 'Plus Jakarta Sans', sans-serif">Tunda 30 menit</button></div>
+</section>
+<section style="padding: 24px 20px 20px; border-radius: 24px; background: #F3F7EF; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 800">Data belum bisa dibuka</h2>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #55675A">Coba lagi. Jangan hapus data aplikasi supaya riwayatmu tetap ada.</p>
+<button type="button" style="height: 50px; border: 0; border-radius: 18px; background: #1F6B45; color: #FFFFFF; font: 800 15px 'Plus Jakarta Sans', sans-serif">Coba lagi</button>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":1120}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

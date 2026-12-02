@@ -112,7 +112,7 @@ internal fun CreateHabitDialog(
                         readOnly = habit != null,
                     )
                 }
-                if (habit != null) Text("Satuan tetap agar riwayat dapat dijumlahkan. Jam pengingat diubah lewat ikon lonceng.", style = MaterialTheme.typography.bodySmall, color = Muted)
+                if (habit != null) Text("Satuan tetap agar riwayat dapat dijumlahkan. Jam pengingat diubah lewat pilihan Pengingat pada habit.", style = MaterialTheme.typography.bodySmall, color = Muted)
                 WeekdayPicker(weekdays, enabled = !saving, onChange = { weekdays = it })
                 if (habit == null) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

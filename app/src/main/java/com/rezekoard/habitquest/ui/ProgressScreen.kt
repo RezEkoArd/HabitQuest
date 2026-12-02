@@ -62,7 +62,7 @@ fun ProgressScreen(state: HabitUiState, selectedHabitId: Long, onSelectHabit: (L
     val byDate = remember(records) { records.associateBy { it.date } }
     val summary = remember(habit, records, month, state.date) { summarizeMonth(habit, records, month, state.date) }
     val selectedDate = LocalDate.parse(selectedDayKey)
-    val allCompleted = records.count { it.isComplete && !it.date.isAfter(state.date) && !it.date.isBefore(habit.startedOn) }
+    val allCompleted = completedDays(habit, records, state.date)
     val streak = bestStreak(habit, records, state.date)
 
     LazyColumn(

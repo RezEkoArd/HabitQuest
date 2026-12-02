@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tanaman</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<svg role="img" aria-label="{{ label }}" width="{{ s }}" height="{{ s }}" viewBox="0 0 100 100" style="display: block; flex-shrink: 0">
+<ellipse cx="50" cy="91" rx="32" ry="7" fill="{{ soil }}"></ellipse>
+<g opacity="{{ o }}">
+<path d="{{ stem }}" fill="none" stroke="#5E9E4A" stroke-width="4" stroke-linecap="round"></path>
+<path d="M50,76C36,76 27,68 26,55C41,55 50,64 50,76Z" fill="#7DBB58"></path>
+<path d="M50,71C50,59 59,50 74,50C73,63 64,71 50,71Z" fill="#A5D678"></path>
+<g opacity="{{ o2 }}"><path d="M50,57C39,57 32,50 31,39C43,39 50,46 50,57Z" fill="#7DBB58"></path><path d="M50,51C50,41 57,34 69,34C68,45 61,51 50,51Z" fill="#A5D678"></path></g>
+<g opacity="{{ o3 }}"><ellipse cx="50" cy="25" rx="8" ry="11" fill="#F5B83D"></ellipse><path d="M42,29C42,38 58,38 58,29C54,33 46,33 42,29Z" fill="#5E9E4A"></path></g>
+<g opacity="{{ o4 }}"><circle cx="50" cy="13" r="8" fill="#F5B83D"></circle><circle cx="61" cy="21" r="8" fill="#F5B83D"></circle><circle cx="57" cy="33" r="8" fill="#F5B83D"></circle><circle cx="43" cy="33" r="8" fill="#F5B83D"></circle><circle cx="39" cy="21" r="8" fill="#F5B83D"></circle><circle cx="50" cy="24" r="7" fill="#8A4B12"></circle></g>
+</g>
+</svg>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tahap":{"editor":"enum","default":"3","options":["1","2","3","4"]},"size":{"editor":"int","default":120},"redup":{"editor":"boolean","default":false},"tanah":{"editor":"color","default":"#D5E5CC"},"$preview":{"width":120,"height":120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const t = Number(this.props.tahap ?? 3);
+    return {
+      s: this.props.size ?? 120, soil: this.props.tanah ?? '#D5E5CC', o: this.props.redup === true ? 0.5 : 1,
+      stem: t === 1 ? 'M50,90V68' : t === 2 ? 'M50,90V48' : 'M50,90V34',
+      o2: t >= 2 ? 1 : 0, o3: t === 3 ? 1 : 0, o4: t === 4 ? 1 : 0,
+      label: 'Tanaman tahap ' + ['Tunas', 'Daun', 'Kuncup', 'Mekar'][t - 1]
+    };
+  }
+}
+</script>
+</body>
+</html>

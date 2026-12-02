@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kolom isian sekarang</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<label style="position: relative; width: 100%; box-sizing: border-box; padding-top: 8px; display: flex; flex-direction: column; gap: 4px; background: #FFFFFF; color: #68786D; font-family: Roboto, sans-serif; font-size: 12px; line-height: 17px; text-align: left">
+<span style="position: absolute; top: 0; left: 12px; padding: 0 4px; background: #FFFFFF">{{ label }}</span>
+<input type="text" value="{{ value }}" readonly style="box-sizing: border-box; width: 100%; min-width: 0; height: 56px; padding: 0 16px; border: 1px solid #68786D; border-radius: 4px; background: transparent; font: 400 14px Roboto, sans-serif; color: #203B2E">
+<sc-if value="{{ hasHint }}" hint-placeholder-val="{{ false }}"><span style="padding: 0 16px">{{ hint }}</span></sc-if>
+</label>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label":{"editor":"text","default":"Nama habit"},"value":{"editor":"text","default":"Baca buku"},"hint":{"editor":"text","default":""},"$preview":{"width":264,"height":84}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { label: this.props.label ?? 'Nama habit', value: this.props.value ?? 'Baca buku', hint: this.props.hint ?? '', hasHint: !!this.props.hint };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Hari Ini tanpa jadwal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #F3F7EF; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<main style="flex-grow: 1; box-sizing: border-box; padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><div><p style="margin: 0 0 2px; font-size: 14px; line-height: 20px; color: #55675A">{{ date }}</p><h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.6px">Selamat pagi, Rezek</h1></div><a href="BaruProfil.dc.html" aria-label="{{ lvAria }}" style="height: 44px; padding: 0 14px; border-radius: 22px; background: #F5B83D; color: #3B2500; display: flex; align-items: center; font-size: 14px; font-weight: 800; white-space: nowrap; text-decoration: none">{{ lv }}</a></header>
+<section style="flex-grow: 1; padding: 28px 24px; border-radius: 28px; background: #123D29; color: #F1F7EC; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+<dc-import name="Tanaman" tahap="{{ stage }}" size="180" tanah="#2C5A41" hint-size="180px,180px"></dc-import>
+<h2 style="margin: 20px 0 8px; font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.5px">{{ title }}</h2>
+<p style="margin: 0 0 24px; font-size: 16px; line-height: 24px; color: #C4D8C6">{{ text }}</p>
+<a href="{{ href }}" style="width: 100%; height: 56px; border-radius: 18px; background: #A5D678; color: #12301F; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; text-decoration: none">{{ action }}</a>
+</section>
+</main>
+<dc-import name="BaruNav" aktif="today" hint-size="390px,80px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"keadaan":{"editor":"enum","default":"istirahat","options":["istirahat","pengguna baru"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return (this.props.keadaan ?? 'istirahat') === 'istirahat'
+      ? { date: 'Minggu, 22 November', lv: 'Level 7', lvAria: 'Level 7, buka profil', stage: '3', title: 'Hari istirahat', text: 'Tidak ada jadwal hari ini. Streak-mu tetap aman.', href: 'BaruKelola.dc.html', action: 'Lihat semua habit' }
+      : { date: 'Senin, 2 November', lv: 'Level 1', lvAria: 'Level 1, buka profil', stage: '1', title: 'Kebunmu masih kosong', text: 'Tanam satu kebiasaan kecil untuk memulai.', href: 'BaruContoh.dc.html', action: 'Tanam habit pertama' };
+  }
+}
+</script>
+</body>
+</html>

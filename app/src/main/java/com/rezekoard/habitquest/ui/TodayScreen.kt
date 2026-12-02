@@ -5,7 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -14,111 +16,128 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.rezekoard.habitquest.R
 import com.rezekoard.habitquest.domain.Habit
+import com.rezekoard.habitquest.domain.PlantStage
+import com.rezekoard.habitquest.domain.completedDays
+import com.rezekoard.habitquest.domain.habitsOn
+import com.rezekoard.habitquest.domain.plantStage
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
 private val Indonesian = Locale.forLanguageTag("id-ID")
+private val DayAndMonth = DateTimeFormatter.ofPattern("d MMMM", Indonesian)
+private val FullDay = DateTimeFormatter.ofPattern("EEEE, d MMMM", Indonesian)
+private val WeekdayNames = listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
 
+internal fun startOfWeek(date: LocalDate): LocalDate = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+
+private data class WeekDay(val date: LocalDate, val habits: List<Habit>) {
+    val completed: Int get() = habits.count { it.isComplete }
+    val allComplete: Boolean get() = habits.isNotEmpty() && completed == habits.size
+}
+
+/** [day] is today or an earlier date of the current week. */
 @Composable
-fun TodayScreen(state: HabitUiState, onLog: (Long) -> Unit, onCreate: () -> Unit, onReminder: (Long) -> Unit = {}, notificationsAllowed: Boolean = true, onRequestNotifications: () -> Unit = {}, onEdit: (Long) -> Unit = {}, onCorrect: (Long) -> Unit = {}, onNote: (Long) -> Unit = {}) {
-    val listState = rememberLazyListState()
+fun TodayScreen(
+    state: HabitUiState,
+    day: LocalDate,
+    onSelectDay: (LocalDate) -> Unit,
+    onComplete: (Habit) -> Unit,
+    onLog: (Habit) -> Unit,
+    onOpen: (Habit) -> Unit,
+    onCreate: () -> Unit,
+    onManage: () -> Unit,
+    onProfile: () -> Unit,
+    notificationsAllowed: Boolean = true,
+    onRequestNotifications: () -> Unit = {},
+) {
+    val week = remember(state.habits, state.history, state.date) {
+        val monday = startOfWeek(state.date)
+        val records = state.history.filter { it.date >= monday }
+        List(7) { index -> monday.plusDays(index.toLong()).let { WeekDay(it, habitsOn(state.habits, records, it, state.date)) } }
+    }
+    val grown = remember(state.habits, state.history, state.date) {
+        val records = state.history.groupBy { it.habitId }
+        state.habits.associate { it.id to completedDays(it, records[it.id].orEmpty(), state.date) }
+    }
+    val isToday = day == state.date
+    val shown = week.first { it.date == day }
+
     LazyColumn(
-        state = listState,
         modifier = Modifier.widthIn(max = 600.dp).fillMaxSize(),
-        contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 15.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item(key = "greeting") {
-            Column {
-                Text(
-                    state.date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Indonesian))
-                        .replaceFirstChar { it.titlecase(Indonesian) },
-                    style = MaterialTheme.typography.bodySmall, color = Muted,
-                )
-                Spacer(Modifier.height(5.dp))
-                Text("${greeting()}, ${state.userName}.", style = MaterialTheme.typography.headlineLarge)
-                Spacer(Modifier.height(5.dp))
-                Text("Sedikit lebih baik dari kemarin.", style = MaterialTheme.typography.bodyMedium, color = Muted)
-            }
+        item(key = "header") { TodayHeader(state, day, onProfile) }
+        item(key = "week") { WeekStrip(week, day, state.date, onSelectDay) }
+        if (!notificationsAllowed && state.activeHabits.any { it.reminderTime != null }) {
+            item(key = "notification-access") { NotificationNotice(onRequestNotifications) }
         }
-        item(key = "week") { WeekStrip(state.date) }
-        if (!notificationsAllowed && state.habits.any { it.reminderTime != null }) {
-            item(key = "notification-access") {
-                Surface(color = SoftGreen, shape = RoundedCornerShape(16.dp)) {
-                    Column(Modifier.padding(16.dp)) {
-                        Text("Izinkan pengingat habit", style = MaterialTheme.typography.titleMedium)
-                        Text("Jam sudah tersimpan. Izinkan notifikasi agar pengingat bisa muncul.", style = MaterialTheme.typography.bodySmall, color = Muted)
-                        TextButton(onClick = onRequestNotifications) { Text("Atur izin notifikasi") }
-                    }
+        if (shown.habits.isEmpty()) {
+            item(key = "empty") {
+                when {
+                    !isToday -> EmptyGarden(PlantStage.LEAF, "Tidak ada jadwal", "Tidak ada habit yang dijadwalkan pada ${day.format(DayAndMonth)}.")
+                    state.activeHabits.isEmpty() -> EmptyGarden(PlantStage.SPROUT, "Kebunmu masih kosong", "Tanam satu kebiasaan kecil untuk memulai.", "Tanam habit pertama", onCreate)
+                    else -> EmptyGarden(PlantStage.BUD, "Hari istirahat", "Tidak ada jadwal hari ini. Hari istirahat tidak memutus streak.", "Lihat semua habit", onManage)
                 }
             }
-        }
-        item(key = "xp") { XpSummary(state) }
-        item(key = "section") {
-            Row(Modifier.fillMaxWidth().padding(top = 9.dp, bottom = 1.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Rencana hari ini", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                Text("${state.todayHabits.size} habit", style = MaterialTheme.typography.bodySmall, color = Muted)
-            }
-        }
-        if (state.todayHabits.isEmpty()) {
-            item(key = "empty") { TodayEmptyState(onCreate, state.habits.isNotEmpty()) }
         } else {
-            items(state.todayHabits, key = { it.id }) { habit -> HabitCard(habit, onLog = { onLog(habit.id) }, onReminder = { onReminder(habit.id) }, onEdit = { onEdit(habit.id) }, onCorrect = { onCorrect(habit.id) }, onNote = { onNote(habit.id) }, note = state.notes.find { it.habitId == habit.id && it.date == state.date }?.body) }
-            item(key = "create") {
-                OutlinedButton(
-                    onClick = onCreate,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, Hairline),
-                ) {
-                    Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Buat habit baru")
+            item(key = "garden") { Garden(shown, isToday, grown, state.xp) }
+            item(key = "section") {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (isToday) "Rencana hari ini" else "Habit ${day.format(DayAndMonth)}", Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+                    TextButton(onClick = onManage) { Text("Kelola") }
                 }
             }
+            items(shown.habits, key = { it.id }) { habit ->
+                HabitCard(habit, isToday, onComplete = { onComplete(habit) }, onLog = { onLog(habit) }, onOpen = { onOpen(habit) })
+            }
         }
-        item(key = "local") {
-            Text(
-                "Tersimpan di perangkat ini. Pengingat mengikuti jam lokal.",
-                style = MaterialTheme.typography.bodySmall, color = Muted,
-            )
-        }
+        if (isToday && state.activeHabits.isNotEmpty()) item(key = "create") { AddHabitButton(onCreate) }
     }
 }
 
 @Composable
-private fun TodayEmptyState(onCreate: () -> Unit, hasHabits: Boolean) {
-    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, Hairline)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(62.dp).background(SoftGreen, RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.ic_sprout), null, Modifier.size(33.dp), tint = Forest)
-            }
-            Spacer(Modifier.height(16.dp))
-            Text(if (hasHabits) "Tidak ada jadwal hari ini" else "Belum ada habit hari ini", style = MaterialTheme.typography.titleLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            Spacer(Modifier.height(8.dp))
-            Text(if (hasHabits) "Nikmati hari istirahatmu. Jadwal dan arsip habit bisa dilihat lewat Profil → Kelola habit." else "Mulai dari satu kebiasaan kecil.\nKamu bisa menumbuhkannya pelan-pelan.", style = MaterialTheme.typography.bodyMedium, color = Muted, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            Spacer(Modifier.height(18.dp))
-            Button(onClick = onCreate, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(7.dp))
-                Text(if (hasHabits) "Buat habit baru" else "Buat habit pertama")
+private fun TodayHeader(state: HabitUiState, day: LocalDate, onProfile: () -> Unit) {
+    val title = when (val daysAgo = ChronoUnit.DAYS.between(day, state.date)) {
+        0L -> "${greeting()}, ${state.userName}"
+        1L -> "Kemarin"
+        else -> "$daysAgo hari lalu"
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(day.format(FullDay).replaceFirstChar { it.titlecase(Indonesian) }, style = MaterialTheme.typography.bodyMedium, color = Muted)
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
+        }
+        Surface(onClick = onProfile, color = Sun, contentColor = OnSun, shape = CircleShape,
+            modifier = Modifier.semantics { contentDescription = "Level ${state.level}, buka profil" }) {
+            Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                Text("Level ${state.level}", style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -132,134 +151,162 @@ private fun greeting(): String = when (LocalTime.now().hour) {
 }
 
 @Composable
-private fun WeekStrip(today: LocalDate) {
-    val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        repeat(7) { index ->
-            val day = monday.plusDays(index.toLong())
-            val selected = day == today
-            Column(
-                Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
-                    .background(if (selected) Forest else Color.Transparent)
-                    .padding(vertical = 10.dp)
-                    .semantics(mergeDescendants = true) {
-                        contentDescription = day.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Indonesian)) + if (selected) ", hari ini" else ""
-                    },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(5.dp),
+private fun WeekStrip(week: List<WeekDay>, selected: LocalDate, today: LocalDate, onSelect: (LocalDate) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        week.forEachIndexed { index, item ->
+            val isSelected = item.date == selected
+            val future = item.date > today
+            val status = when {
+                future -> "belum tiba"
+                item.habits.isEmpty() -> "tidak ada jadwal"
+                else -> "${item.completed} dari ${item.habits.size} selesai"
+            }
+            Surface(
+                selected = isSelected, onClick = { onSelect(item.date) }, enabled = !future,
+                modifier = Modifier.weight(1f).semantics {
+                    contentDescription = item.date.format(FullDay) + (if (item.date == today) ", hari ini" else "") + ", $status"
+                },
+                shape = RoundedCornerShape(16.dp),
+                color = if (item.allComplete) CompleteDay else if (isSelected) MaterialTheme.colorScheme.surface else Color.Transparent,
+                contentColor = if (future) Muted else Ink,
+                border = BorderStroke(2.dp, if (isSelected) Forest else Color.Transparent),
             ) {
-                Text(listOf("S", "S", "R", "K", "J", "S", "M")[index], style = MaterialTheme.typography.labelSmall, color = if (selected) Color.White.copy(alpha = .8f) else Muted)
-                Text("${day.dayOfMonth}", style = MaterialTheme.typography.titleMedium, color = if (selected) Color.White else Ink)
-                Box(Modifier.size(4.dp).background(if (selected) Color.White else Color.Transparent, CircleShape))
+                Column(Modifier.heightIn(min = 80.dp).padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)) {
+                    Text(WeekdayNames[index], style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
+                    Text("${item.date.dayOfMonth}", style = MaterialTheme.typography.titleLarge, maxLines = 1, softWrap = false)
+                    Text(if (item.habits.isEmpty()) "–" else "${item.completed}/${item.habits.size}", style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun XpSummary(state: HabitUiState) {
-    val habits = state.todayHabits
-    val completed = habits.count { it.isComplete }
-    Surface(color = DeepForest, contentColor = Color(0xFFF3F7EB), shape = RoundedCornerShape(23.dp)) {
-        Box(Modifier.fillMaxWidth()) {
-            Icon(
-                painterResource(R.drawable.ic_sprout), null,
-                modifier = Modifier.size(112.dp).align(Alignment.TopEnd).padding(4.dp),
-                tint = Color.White.copy(alpha = .09f),
+private fun NotificationNotice(onRequest: () -> Unit) {
+    Surface(color = SunSoft, contentColor = OnSunSoft, shape = RoundedCornerShape(20.dp)) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Outlined.Notifications, null)
+            Column(Modifier.weight(1f)) {
+                Text("Notifikasi belum aktif", style = MaterialTheme.typography.titleMedium)
+                Text("Pengingat habit belum bisa muncul.", style = MaterialTheme.typography.bodySmall)
+            }
+            Button(onClick = onRequest, shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = OnSunSoft, contentColor = Color.White), modifier = Modifier.heightIn(min = 48.dp)) { Text("Izinkan") }
+        }
+    }
+}
+
+@Composable
+private fun Garden(day: WeekDay, isToday: Boolean, grown: Map<Long, Int>, xp: Int) {
+    Surface(color = DeepForest, contentColor = OnGarden, shape = RoundedCornerShape(24.dp)) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                if (day.allComplete) (if (isToday) "Semua selesai hari ini!" else "Semua selesai!") else "${day.completed} dari ${day.habits.size} habit selesai",
+                Modifier.padding(horizontal = 18.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge,
             )
-            Column(Modifier.fillMaxWidth().padding(20.dp)) {
-                Text(if (state.habits.isEmpty()) "Perjalananmu baru dimulai" else if (habits.isEmpty()) "Hari ini tanpa jadwal habit" else "$completed dari ${habits.size} habit selesai", style = MaterialTheme.typography.bodySmall, color = Color(0xFFD3E0CA))
-                Spacer(Modifier.height(6.dp))
-                Text(when { state.habits.isEmpty() -> "Satu langkah kecil dulu."; habits.isEmpty() -> "Istirahat juga berarti."; completed == habits.size -> "Hari ini, kamu berhasil."; else -> "Jaga ritme baikmu." }, style = MaterialTheme.typography.headlineSmall)
-                Spacer(Modifier.height(20.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        color = Color.Transparent, contentColor = Color(0xFFF3F7EB),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = .2f)), shape = RoundedCornerShape(8.dp),
+            // Each date starts at its first plant instead of keeping the previous date's scroll position.
+            LazyRow(Modifier.fillMaxWidth(), state = key(day.date) { rememberLazyListState() }, contentPadding = PaddingValues(horizontal = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                items(day.habits, key = { it.id }) { habit ->
+                    val days = grown[habit.id] ?: 0
+                    val stage = plantStage(days)
+                    Column(
+                        Modifier.width(100.dp).padding(horizontal = 4.dp).clearAndSetSemantics { contentDescription = "Tanaman ${habit.name}: ${stage.label}, $days hari selesai" },
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Text("LEVEL ${state.level}", Modifier.padding(horizontal = 10.dp, vertical = 5.dp), style = MaterialTheme.typography.labelSmall)
+                        Plant(stage, Modifier.size(92.dp), bright = habit.isComplete)
+                        Text(habit.name, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
-                    Spacer(Modifier.weight(1f))
-                    Text("${state.xp % 100} / 100 XP", style = MaterialTheme.typography.bodySmall, color = Color(0xFFD3E0CA))
                 }
-                Spacer(Modifier.height(10.dp))
+            }
+            Row(Modifier.padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 LinearProgressIndicator(
-                    progress = { (state.xp % 100) / 100f },
-                    modifier = Modifier.fillMaxWidth().height(5.dp),
-                    color = Color(0xFFC7DEA4), trackColor = Color.White.copy(alpha = .15f),
-                    gapSize = 0.dp, drawStopIndicator = {},
+                    progress = { (xp % 100) / 100f },
+                    modifier = Modifier.weight(1f).height(10.dp).semantics { contentDescription = "Kemajuan menuju level ${xp / 100 + 2}" },
+                    color = Sun, trackColor = GardenSoil, gapSize = 0.dp, drawStopIndicator = {},
                 )
+                Text("${xp % 100} / 100 XP", style = MaterialTheme.typography.labelLarge)
             }
         }
     }
 }
 
 @Composable
-private fun HabitCard(habit: Habit, onLog: () -> Unit, onReminder: () -> Unit, onEdit: () -> Unit, onCorrect: () -> Unit, onNote: () -> Unit, note: String?) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(19.dp), border = BorderStroke(1.dp, Hairline),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(
-                    Modifier.size(42.dp).background(SoftGreen, RoundedCornerShape(13.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val drawable = when (habit.category) {
-                        "Olahraga" -> R.drawable.ic_workout
-                        "Belajar" -> R.drawable.ic_book
-                        "Kreativitas" -> R.drawable.ic_content
-                        else -> R.drawable.ic_sprout
-                    }
-                    Icon(painterResource(drawable), null, Modifier.size(22.dp), tint = Forest)
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(habit.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        "${habit.category} · ${if (habit.isComplete) "Selesai hari ini" else "Target harian"}",
-                        style = MaterialTheme.typography.labelSmall, color = Muted,
-                    )
-                }
-                if (habit.isComplete) {
-                    Box(Modifier.size(48.dp).background(SoftGreen, CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Check, "${habit.name} selesai", tint = Forest)
-                    }
-                } else {
-                    OutlinedIconButton(
-                        onClick = onLog, modifier = Modifier.size(48.dp),
-                        border = BorderStroke(1.dp, Hairline),
-                    ) { Icon(Icons.Outlined.Add, "Catat progres ${habit.name}", tint = Forest) }
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            FlowRow(
-                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                Text("${habit.progress} / ${habit.target} ${habit.unit}", style = MaterialTheme.typography.bodySmall)
-                Column(horizontalAlignment = Alignment.End) {
-                    if (habit.isComplete) Text("+20 XP diperoleh", style = MaterialTheme.typography.labelSmall, color = Muted)
-                    Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onReminder)
-                        .semantics { contentDescription = "Atur pengingat ${habit.name}" }.heightIn(min = 32.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Icon(Icons.Outlined.Notifications, null, Modifier.size(13.dp), tint = Muted)
-                        Text(habit.reminderTime?.format(DateTimeFormatter.ofPattern("HH.mm")) ?: "Atur pengingat", style = MaterialTheme.typography.labelSmall, color = Muted)
-                    }
-                }
-            }
+private fun EmptyGarden(stage: PlantStage, title: String, text: String, action: String? = null, onAction: () -> Unit = {}) {
+    Surface(color = DeepForest, contentColor = OnGarden, shape = RoundedCornerShape(28.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Plant(stage, Modifier.size(168.dp))
+            Spacer(Modifier.height(20.dp))
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             Spacer(Modifier.height(8.dp))
-            LinearProgressIndicator(
-                progress = { habit.progress.toFloat() / habit.target },
-                modifier = Modifier.fillMaxWidth().height(5.dp),
-                color = Forest, trackColor = Hairline, gapSize = 0.dp, drawStopIndicator = {},
-            )
-            if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp))
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = onEdit) { Text("Edit habit", style = MaterialTheme.typography.labelSmall) }
-                TextButton(onClick = onNote, modifier = Modifier.semantics { contentDescription = "Catatan ${habit.name}" }) { Text(if (note == null) "Catatan" else "Edit catatan", style = MaterialTheme.typography.labelSmall) }
-                TextButton(onClick = onCorrect) { Text("Koreksi progres", style = MaterialTheme.typography.labelSmall) }
+            Text(text, style = MaterialTheme.typography.bodyLarge, color = GardenMuted, textAlign = TextAlign.Center)
+            if (action != null) {
+                Spacer(Modifier.height(24.dp))
+                Button(onClick = onAction, shape = RoundedCornerShape(18.dp), colors = ButtonDefaults.buttonColors(containerColor = Leaf, contentColor = DeepForest), modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                    Text(action, style = MaterialTheme.typography.titleMedium)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun HabitCard(habit: Habit, isToday: Boolean, onComplete: () -> Unit, onLog: () -> Unit, onOpen: () -> Unit) {
+    val style = categoryStyle(habit.category)
+    val amount = "${habit.progress} / ${habit.target} ${habit.unit}"
+    val time = habit.reminderTime?.takeIf { isToday && !habit.isComplete }?.format(DateTimeFormatter.ofPattern("HH.mm"))
+    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, Hairline)) {
+        Row(Modifier.fillMaxWidth().padding(end = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).clickable(onClickLabel = "Buka pilihan", onClick = onOpen)
+                    .semantics { contentDescription = "${habit.name}, ${habit.progress} dari ${habit.target} ${habit.unit}" + if (time == null) "" else ", pengingat $time" }
+                    .padding(start = 14.dp, top = 14.dp, bottom = 14.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(Modifier.size(44.dp).background(style.tint, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(style.icon), null, Modifier.size(24.dp), tint = style.color)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(habit.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    LinearProgressIndicator(
+                        progress = { habit.progress.toFloat() / habit.target },
+                        modifier = Modifier.fillMaxWidth().height(6.dp).clearAndSetSemantics { },
+                        color = Forest, trackColor = Hairline, gapSize = 0.dp, drawStopIndicator = {},
+                    )
+                    Text(if (time == null) amount else "$amount · $time", style = MaterialTheme.typography.bodySmall, color = Muted)
+                }
+            }
+            if (habit.isComplete) {
+                Surface(color = SunSoft, contentColor = OnSunSoft, shape = RoundedCornerShape(12.dp)) {
+                    Text("+20 XP", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge)
+                }
+            } else {
+                if (habit.target > 1) {
+                    OutlinedIconButton(onClick = onLog, shape = RoundedCornerShape(16.dp), border = BorderStroke(2.dp, Hairline), modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Outlined.Add, "Catat sebagian ${habit.name}", tint = Forest)
+                    }
+                }
+                FilledIconButton(onClick = onComplete, shape = RoundedCornerShape(16.dp), modifier = Modifier.size(50.dp)) {
+                    Icon(Icons.Outlined.Check, "Selesaikan ${habit.name}", Modifier.size(28.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddHabitButton(onCreate: () -> Unit) {
+    TextButton(
+        onClick = onCreate, shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).drawBehind {
+            val stroke = 2.dp.toPx()
+            drawRoundRect(
+                Color(0xFFA9BFA8), topLeft = Offset(stroke / 2, stroke / 2),
+                size = Size(size.width - stroke, size.height - stroke), cornerRadius = CornerRadius(18.dp.toPx()),
+                style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))),
+            )
+        },
+    ) {
+        Icon(Icons.Outlined.Add, null, Modifier.size(20.dp))
+        Spacer(Modifier.width(8.dp))
+        Text("Tambah habit")
     }
 }

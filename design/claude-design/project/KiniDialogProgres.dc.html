@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Dialog progres sekarang</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1424px; height: 620px; box-sizing: border-box; padding: 40px; display: flex; align-items: flex-start; gap: 32px; background: #A7A8A5; color: #203B2E; font-family: Roboto, sans-serif">
+
+<section style="width: 312px; box-sizing: border-box; padding: 24px 24px 12px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 23px; line-height: 29px; font-weight: 600">Catat progres</h2>
+<h3 style="margin: 0; font-size: 15px; line-height: 21px; font-weight: 600">Baca buku</h3>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #68786D">6 dari 15 halaman sudah dikerjakan.</p>
+<dc-import name="KiniField" label="Tambah halaman" value="9" hint="+20 XP saat target harian tercapai." hint-size="264px,84px"></dc-import>
+<div style="display: flex; gap: 8px"><button type="button" style="flex: 1 1 0; height: 40px; border: 1px solid #68786D; border-radius: 20px; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">+1</button><button type="button" style="flex: 1 1 0; height: 40px; border: 1px solid #68786D; border-radius: 20px; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">+5</button><button type="button" style="flex: 1 1 0; height: 40px; border: 1px solid #68786D; border-radius: 20px; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">+10</button></div>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Batal</button><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Simpan progres</button></div>
+</section>
+
+<section style="width: 312px; box-sizing: border-box; padding: 24px 24px 12px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 23px; line-height: 29px; font-weight: 600">Koreksi progres</h2>
+<h3 style="margin: 0; font-size: 15px; line-height: 21px; font-weight: 600">Baca buku</h3>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #68786D">12 November 2026</p>
+<dc-import name="KiniField" label="Jumlah akhir (halaman)" value="8" hint="Isi 0–15. Ini jumlah akhir, bukan tambahan." hint-size="264px,84px"></dc-import>
+<p style="margin: 0; font-size: 12px; line-height: 17px; color: #68786D">XP dan level disesuaikan dengan hasil koreksi. Jika target sebelumnya selesai menjadi belum selesai, 20 XP hari itu dikurangi.</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Batal</button><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Simpan koreksi</button></div>
+</section>
+
+<section style="width: 312px; box-sizing: border-box; padding: 24px 24px 12px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 23px; line-height: 29px; font-weight: 600">Catatan habit</h2>
+<h3 style="margin: 0; font-size: 15px; line-height: 21px; font-weight: 600">Baca buku</h3>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #68786D">18 November 2026</p>
+<label style="position: relative; padding-top: 8px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 17px; color: #68786D"><span style="position: absolute; top: 0; left: 12px; padding: 0 4px; background: #FFFFFF">Catatan aktivitas</span><textarea rows="4" style="box-sizing: border-box; width: 100%; padding: 16px; border: 1px solid #68786D; border-radius: 4px; background: transparent; resize: none; font: 400 14px/21px Roboto, sans-serif; color: #203B2E">Baru sampai bab 3. Lanjut setelah makan malam.</textarea><span style="padding: 0 16px">46/2000 · Kosongkan untuk menghapus. Catatan tidak menambah XP.</span></label>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Batal</button><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Simpan catatan</button></div>
+</section>
+
+<section style="width: 312px; box-sizing: border-box; padding: 24px 24px 12px; border-radius: 28px; background: #FFFFFF; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 23px; line-height: 29px; font-weight: 600">Pengingat habit</h2>
+<h3 style="margin: 0; font-size: 15px; line-height: 21px; font-weight: 600">Baca buku</h3>
+<div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px"><span>Ingatkan setiap hari</span><button type="button" role="switch" aria-checked="true" aria-label="Ingatkan setiap hari" style="width: 52px; height: 32px; padding: 4px; border: 0; border-radius: 16px; background: #2D684B; display: flex; justify-content: flex-end"><span style="width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF"></span></button></div>
+<dc-import name="KiniField" label="Jam (HH:mm)" value="20:00" hint="Format 24 jam, misalnya 07:00." hint-size="264px,84px"></dc-import>
+<p style="margin: 0; font-size: 12px; line-height: 17px; color: #68786D">Dilewati jika target hari ini sudah selesai. Jadwal mengikuti jam lokal perangkat dan dapat bergeser karena penghemat baterai.</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Batal</button><button type="button" style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Simpan pengingat</button></div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1424,"height":620}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

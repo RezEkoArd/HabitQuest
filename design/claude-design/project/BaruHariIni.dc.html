@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Hari Ini, redesign</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1040px; display: flex; flex-direction: column; background: {{ c.bg }}; color: {{ c.ink }}; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<main style="flex-grow: 1; box-sizing: border-box; padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div><p style="margin: 0 0 2px; font-size: 14px; line-height: 20px; color: {{ c.muted }}">{{ dateLabel }}</p><h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.6px">{{ title }}</h1></div>
+<a href="BaruProfil.dc.html" aria-label="Level 7, buka profil" style="height: 44px; padding: 0 14px; border-radius: 22px; background: #F5B83D; color: #3B2500; display: flex; align-items: center; font-size: 14px; font-weight: 800; white-space: nowrap; text-decoration: none">Level 7</a>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ week }}" as="d" hint-placeholder-count="7">
+<button type="button" onClick="{{ d.pick }}" disabled="{{ d.off }}" aria-label="{{ d.aria }}" style="height: 80px; padding: 0; border: 2px solid {{ d.bd }}; border-radius: 16px; background: {{ d.bg }}; color: {{ d.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 600 12px/16px 'Plus Jakarta Sans', sans-serif"><span>{{ d.n }}</span><span style="font-size: 17px; line-height: 22px; font-weight: 800">{{ d.t }}</span><span>{{ d.s }}</span></button>
+</sc-for>
+</div>
+
+<section style="padding: 18px 18px 18px; border-radius: 24px; background: {{ c.garden }}; color: #F1F7EC; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 800">{{ gardenTitle }}</h2><span style="font-size: 13px; color: #C4D8C6">Kebunmu</span></div>
+<div style="display: flex; justify-content: space-around">
+<sc-for list="{{ habits }}" as="h" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; font-weight: 600"><dc-import name="Tanaman" tahap="{{ h.stage }}" redup="{{ h.todo }}" size="92" tanah="#2C5A41" hint-size="92px,92px"></dc-import><span>{{ h.name }}</span></div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 18px; font-weight: 700"><div role="progressbar" aria-label="XP menuju level 8" aria-valuenow="{{ xp }}" aria-valuemin="0" aria-valuemax="100" style="flex-grow: 1; height: 10px; border-radius: 5px; background: #2C5A41"><div style="width: {{ xpPct }}; height: 10px; border-radius: 5px; background: #F5B83D"></div></div><span>{{ xp }} / 100 XP</span></div>
+</section>
+
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 800">{{ listTitle }}</h2><a href="BaruKelola.dc.html" style="height: 44px; display: flex; align-items: center; color: {{ c.pri }}; font-size: 14px; font-weight: 700; text-decoration: none">Kelola</a></div>
+
+<sc-for list="{{ habits }}" as="h" hint-placeholder-count="3">
+<article style="padding: 14px; border: 1px solid {{ c.line }}; border-radius: 20px; background: {{ c.card }}; display: flex; align-items: center; gap: 10px">
+<a href="BaruDetail.dc.html" aria-label="{{ h.open }}" style="flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 12px; color: {{ c.ink }}; text-decoration: none">
+<span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: {{ h.tint }}; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="{{ h.icon }}" color="{{ h.col }}" size="24" hint-size="24px,24px"></dc-import></span>
+<span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px"><span style="font-size: 16px; line-height: 21px; font-weight: 700">{{ h.name }}</span><span style="height: 6px; border-radius: 3px; background: {{ c.line }}"><span style="display: block; width: {{ h.pct }}; height: 6px; border-radius: 3px; background: {{ c.pri }}"></span></span><span style="font-size: 13px; line-height: 18px; color: {{ c.muted }}">{{ h.sub }}</span></span>
+</a>
+<sc-if value="{{ h.partial }}" hint-placeholder-val="{{ false }}"><a href="BaruCatat.dc.html" aria-label="{{ h.logAria }}" style="width: 46px; height: 46px; flex-shrink: 0; border: 2px solid {{ c.line }}; border-radius: 16px; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="plus" color="{{ c.pri }}" size="22" weight="2.2" hint-size="22px,22px"></dc-import></a></sc-if>
+<sc-if value="{{ h.todo }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ h.finish }}" aria-label="{{ h.doneAria }}" style="width: 50px; height: 50px; flex-shrink: 0; padding: 0; border: 0; border-radius: 16px; background: {{ c.pri }}; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="check" color="{{ c.onPri }}" size="26" weight="2.6" hint-size="26px,26px"></dc-import></button></sc-if>
+<sc-if value="{{ h.done }}" hint-placeholder-val="{{ false }}"><span style="padding: 8px 12px; border-radius: 12px; background: {{ c.sun }}; color: {{ c.onSun }}; font-size: 13px; line-height: 18px; font-weight: 800; white-space: nowrap">+20 XP</span></sc-if>
+</article>
+</sc-for>
+
+<a href="BaruBuat.dc.html" style="height: 52px; flex-shrink: 0; border: 2px dashed {{ c.dash }}; border-radius: 18px; color: {{ c.pri }}; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 700; text-decoration: none"><dc-import name="Ikon" glyph="plus" color="{{ c.pri }}" size="20" weight="2.2" hint-size="20px,20px"></dc-import><span>Tambah habit</span></a>
+</main>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 92px; padding: 6px 6px 6px 18px; border-radius: 18px; background: {{ c.toast }}; color: {{ c.onToast }}; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600"><span>{{ toast }}</span><button type="button" onClick="{{ undo }}" style="height: 44px; padding: 0 14px; border: 0; border-radius: 14px; background: transparent; color: {{ c.toastAct }}; font: 800 14px 'Plus Jakarta Sans', sans-serif">Batalkan</button></div>
+</sc-if>
+<dc-import name="BaruNav" aktif="today" gelap="{{ dark }}" hint-size="390px,80px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"gelap":{"editor":"boolean","default":false},"$preview":{"width":390,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { day: 18, log: [] }; }
+  renderVals() {
+    const dark = this.props.gelap === true, s = this.state;
+    const c = dark
+      ? { bg: '#0F1B14', card: '#16241B', ink: '#E9F2E8', muted: '#A3B5A6', line: '#2A3D30', dash: '#4A6653', pri: '#8FDBA8', onPri: '#0B2416', garden: '#1A3B2A', sun: '#4A3A12', onSun: '#FFD57A', toast: '#E9F2E8', onToast: '#17301F', toastAct: '#1F6B45' }
+      : { bg: '#F3F7EF', card: '#FFFFFF', ink: '#17301F', muted: '#55675A', line: '#DFE8DA', dash: '#A9BFA8', pri: '#1F6B45', onPri: '#FFFFFF', garden: '#123D29', sun: '#FDF0CF', onSun: '#6B4700', toast: '#17301F', onToast: '#F1F7EC', toastAct: '#FFD57A' };
+    const cat = dark
+      ? { w: ['#3A2A1A', '#FFB77A'], b: ['#1B2F45', '#9CC8F5'], k: ['#33233F', '#DDB0F2'] }
+      : { w: ['#FDEBD8', '#A34A08'], b: ['#E1EDFA', '#1E5FA8'], k: ['#F1E6F8', '#7A3FA0'] };
+    const base = {
+      workout: { name: 'Workout pagi', icon: 'workout', k: 'w', t: 30, u: 'menit', time: '07.00', stage: '2' },
+      baca: { name: 'Baca buku', icon: 'book', k: 'b', t: 15, u: 'halaman', time: '20.00', stage: '3' },
+      konten: { name: 'Buat konten', icon: 'content', k: 'k', t: 1, u: 'konten', time: '19.00', stage: '2' }
+    };
+    const plan = { 16: { workout: 30, baca: 15, konten: 0 }, 17: { baca: 15, konten: 1 }, 18: { baca: 6, konten: 0, workout: 30 } };
+    const amount = (day, id) => s.log.includes(day + id) ? base[id].t : plan[day][id];
+    const count = (day) => { const ids = Object.keys(plan[day]); return [ids.filter((id) => amount(day, id) >= base[id].t).length, ids.length]; };
+    const names = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'], full = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    const week = names.map((n, i) => {
+      const t = 16 + i, off = t > 18, sel = t === s.day, k = off ? null : count(t), all = k && k[0] === k[1];
+      return { n, t, off, s: k ? k[0] + '/' + k[1] : '–', aria: full[i] + ' ' + t + ' November' + (k ? ', ' + k[0] + ' dari ' + k[1] + ' selesai' : ', belum tiba'),
+        bd: sel ? c.pri : 'transparent', bg: all ? (dark ? '#1F3A2A' : '#DCEFD9') : sel ? c.card : 'transparent', fg: off ? c.muted : c.ink, pick: () => this.setState({ day: t }) };
+    });
+    const habits = Object.keys(plan[s.day]).map((id) => {
+      const b = base[id], a = amount(s.day, id), done = a >= b.t;
+      return { ...b, done, todo: !done, partial: !done && b.t > 1, tint: cat[b.k][0], col: cat[b.k][1], pct: (a / b.t * 100) + '%',
+        sub: a + ' / ' + b.t + ' ' + b.u + (done ? '' : ' · ' + b.time), open: 'Buka detail ' + b.name, logAria: 'Catat sebagian ' + b.name, doneAria: 'Selesaikan ' + b.name,
+        finish: () => this.setState({ log: [...s.log, s.day + id] }) };
+    });
+    const [d, n] = count(s.day), last = s.log[s.log.length - 1], xp = 20 + s.log.length * 20, today = s.day === 18;
+    return {
+      c, dark, week, habits, xp, xpPct: xp + '%',
+      dateLabel: full[s.day - 16] + ', ' + s.day + ' November', title: today ? 'Selamat sore, Rezek' : s.day === 17 ? 'Kemarin' : 'Dua hari lalu',
+      gardenTitle: d === n ? 'Semua selesai!' : d + ' dari ' + n + ' habit selesai', listTitle: today ? 'Rencana hari ini' : 'Habit tanggal ' + s.day,
+      toast: last ? base[last.slice(2)].name + ' selesai. +20 XP' : '', undo: () => this.setState({ log: s.log.slice(0, -1) })
+    };
+  }
+}
+</script>
+</body>
+</html>

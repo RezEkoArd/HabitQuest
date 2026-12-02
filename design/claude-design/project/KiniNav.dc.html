@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Navigasi sekarang</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<nav aria-label="Navigasi utama" style="width: 390px; height: 80px; box-sizing: border-box; display: flex; background: #FFFFFF; border-top: 1px solid #E5E9DF; font-family: Roboto, sans-serif">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+<button type="button" style="flex: 1 1 0; padding: 12px 0 14px; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; color: {{ t.fg }}; font: 500 12px/17px Roboto, sans-serif">
+<span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: {{ t.bg }}"><dc-import name="Ikon" glyph="{{ t.icon }}" color="{{ t.fg }}" size="24" hint-size="24px,24px"></dc-import></span>
+<span>{{ t.label }}</span>
+</button>
+</sc-for>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"aktif":{"editor":"enum","default":"today","options":["today","progress","profile"]},"$preview":{"width":390,"height":80}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const on = this.props.aktif ?? 'today';
+    return { tabs: [['today', 'Hari Ini', 'home'], ['progress', 'Progres', 'chart'], ['profile', 'Profil', 'user']].map(([id, label, icon]) => ({ label, icon, fg: id === on ? '#2D684B' : '#68786D', bg: id === on ? '#E6EDDF' : 'transparent' })) };
+  }
+}
+</script>
+</body>
+</html>

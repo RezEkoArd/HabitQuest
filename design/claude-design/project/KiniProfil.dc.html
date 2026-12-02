@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Profil sekarang</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 1240px; display: flex; flex-direction: column; background: #F6F7F2; color: #203B2E; font-family: Roboto, sans-serif">
+<dc-import name="KiniTop" hint-size="390px,64px"></dc-import>
+<main style="flex-grow: 1; box-sizing: border-box; padding: 15px 22px 24px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center">
+<div style="width: 72px; height: 72px; border-radius: 24px; background: #E6EDDF; color: #2D684B; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 600">R</div>
+<h1 style="margin: 13px 0 5px; font-size: 29px; line-height: 36px; font-weight: 600; letter-spacing: -0.8px">Rezek</h1>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #68786D">Menumbuhkan versi terbaik diri sendiri.</p>
+</div>
+<section style="padding: 20px; border-radius: 23px; background: #244D38; color: #F3F7EB">
+<p style="margin: 0; font-size: 11px; line-height: 16px; font-weight: 500; color: #D3E0CA">PERJALANANMU</p>
+<h2 style="margin: 7px 0 20px; font-size: 23px; line-height: 29px; font-weight: 600">Level 7 · Penumbuh</h2>
+<div style="display: flex; justify-content: space-between; font-size: 13px; line-height: 19px"><span>620 XP terkumpul</span><span style="font-size: 12px; color: #D3E0CA">80 XP lagi</span></div>
+<div style="margin-top: 10px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.15)"><div style="width: 20%; height: 5px; border-radius: 3px; background: #C7DEA4"></div></div>
+</section>
+<section style="padding: 8px; border: 1px solid #E5E9DF; border-radius: 18px; background: #FFFFFF; display: flex; flex-direction: column">
+<button type="button" style="height: 48px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Edit nama profil</button>
+<button type="button" style="height: 48px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Kelola habit dan arsip</button>
+<button type="button" style="height: 49px; border: 0; border-top: 1px solid #E5E9DF; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Buat backup offline</button>
+<button type="button" style="height: 48px; border: 0; background: transparent; color: #2D684B; font: 500 13px Roboto, sans-serif">Pulihkan backup</button>
+</section>
+<section>
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 600">Koleksi pencapaian</h2><span style="font-size: 12px; color: #68786D">2 / 3</span></div>
+<div style="margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px">
+<sc-for list="{{ badges }}" as="b" hint-placeholder-count="3">
+<button type="button" style="min-height: 146px; padding: 15px 7px; border: 1px solid #E5E9DF; border-radius: 17px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: {{ b.fg }}; font: 500 12px/17px Roboto, sans-serif; text-align: center"><dc-import name="Ikon" glyph="{{ b.icon }}" color="{{ b.ic }}" size="29" hint-size="29px,29px"></dc-import><span style="margin-top: 6px">{{ b.t }}</span><span style="font-size: 11px; line-height: 16px; color: {{ b.st }}">{{ b.s }}</span></button>
+</sc-for>
+</div>
+</section>
+<section style="padding: 5px 18px; border: 1px solid #E5E9DF; border-radius: 20px; background: #FFFFFF; font-size: 13px; line-height: 19px">
+<div style="padding: 15px 0; display: flex; align-items: center; gap: 12px"><dc-import name="Ikon" glyph="calendar" size="22" hint-size="22px,22px"></dc-import><span style="flex-grow: 1">Hari aktif bulan ini</span><span style="font-weight: 500">16 hari</span></div>
+<div style="padding: 15px 0; border-top: 1px solid #E5E9DF; border-bottom: 1px solid #E5E9DF; display: flex; align-items: center; gap: 12px"><dc-import name="Ikon" glyph="flame" size="22" hint-size="22px,22px"></dc-import><span style="flex-grow: 1">Streak terbaik</span><span style="font-weight: 500">7 hari</span></div>
+<div style="padding: 15px 0; display: flex; align-items: center; gap: 12px"><dc-import name="Ikon" glyph="sprout" size="22" hint-size="22px,22px"></dc-import><span style="flex-grow: 1">Habit aktif</span><span style="font-weight: 500">3 habit</span></div>
+</section>
+<p style="margin: 0; text-align: center; font-size: 12px; line-height: 17px; color: #68786D">Tanpa pengurangan XP saat melewatkan hari.<br>Besok selalu bisa mulai lagi.</p>
+<p style="margin: 0; font-size: 12px; line-height: 17px; color: #68786D">Statistik dan badge dihitung dari catatanmu. Data disimpan secara lokal di perangkat ini.</p>
+</main>
+<dc-import name="KiniNav" aktif="profile" hint-size="390px,80px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const b = (t, icon, open) => ({ t, icon, s: open ? 'Terbuka' : 'Terkunci', ic: open ? '#A76B22' : '#9DA8A0', fg: open ? '#203B2E' : '#68786D', st: open ? '#2D684B' : '#68786D' });
+    return { badges: [b('Langkah awal', 'sprout', true), b('7 hari konsisten', 'flame', true), b('30 hari tumbuh', 'lock', false)] };
+  }
+}
+</script>
+</body>
+</html>

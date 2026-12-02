@@ -27,6 +27,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.rezekoard.habitquest.R
+import com.rezekoard.habitquest.domain.Habit
+import com.rezekoard.habitquest.domain.completedDays
+import com.rezekoard.habitquest.domain.habitsOn
 import java.time.LocalTime
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
@@ -72,6 +75,10 @@ fun HabitQuestApp(
     var showEditName by rememberSaveable { mutableStateOf(false) }
     var noteHabitId by rememberSaveable { mutableStateOf<Long?>(null) }
     var noteDate by rememberSaveable { mutableStateOf(state.date.toString()) }
+    var actionsHabitId by rememberSaveable { mutableStateOf<Long?>(null) }
+    // Null follows today across midnight; only earlier days of the current week can be chosen.
+    var selectedDay by rememberSaveable { mutableStateOf<Long?>(null) }
+    val shownDay = selectedDay?.let(LocalDate::ofEpochDay)?.takeIf { it >= startOfWeek(state.date) && it < state.date } ?: state.date
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val pageStates = rememberSaveableStateHolder()
@@ -84,6 +91,24 @@ fun HabitQuestApp(
             catch (_: Exception) { "Perubahan belum tersimpan. Silakan coba lagi." }
             finally { saving = false }
             snackbar.showSnackbar(message)
+        }
+    }
+    fun completeHabit(habit: Habit, date: LocalDate) {
+        if (saving) return
+        saving = true
+        scope.launch {
+            val earnedXp = try { onCorrectProgress(habit.id, date, habit.target) }
+            catch (error: CancellationException) { throw error }
+            catch (_: Exception) { null }
+            finally { saving = false }
+            // Show the newest result at once so "Batalkan" always refers to the last tap.
+            snackbar.currentSnackbarData?.dismiss()
+            if (earnedXp == null) {
+                snackbar.showSnackbar("Progres belum tersimpan. Silakan coba lagi.")
+                return@launch
+            }
+            val result = snackbar.showSnackbar("${habit.name} selesai." + if (earnedXp > 0) " +$earnedXp XP" else "", actionLabel = "Batalkan", duration = SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) mutate { onCorrectProgress(habit.id, date, habit.progress); "Dibatalkan. Progres kembali ke ${habit.progress} ${habit.unit}." }
         }
     }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -122,6 +147,8 @@ fun HabitQuestApp(
     LaunchedEffect(requestedHabitId, state.date, state.habits) {
         if (requestedHabitId != null && state.date == LocalDate.now()) {
             destinationName = Destination.TODAY.name
+            selectedDay = null
+            actionsHabitId = null
             reminderHabitId = null
             progressHabitId = state.habits.find { it.id == requestedHabitId && !it.isComplete && !it.isArchived && it.isScheduledOn(state.date) }?.id
             onReminderHandled()
@@ -133,7 +160,8 @@ fun HabitQuestApp(
     Scaffold(
         containerColor = Canvas,
         topBar = {
-            Row(
+            // Today has its own header with the date and level.
+            if (destination != Destination.TODAY) Row(
                 Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)
                     .padding(start = 22.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -158,7 +186,7 @@ fun HabitQuestApp(
                         Destination.entries.forEach { item ->
                             NavigationBarItem(
                                 selected = destination == item,
-                                onClick = { destinationName = item.name },
+                                onClick = { destinationName = item.name; if (item == Destination.TODAY) selectedDay = null },
                                 icon = {
                                     when (item) {
                                         Destination.TODAY -> Icon(Icons.Outlined.Home, null)
@@ -183,14 +211,17 @@ fun HabitQuestApp(
             pageStates.SaveableStateProvider(destination.name) {
                 when (destination) {
                     Destination.TODAY -> TodayScreen(
-                        state = state,
-                        onLog = { progressHabitId = it },
+                        state = state, day = shownDay,
+                        onSelectDay = { selectedDay = if (it == state.date) null else it.toEpochDay() },
+                        onComplete = { completeHabit(it, shownDay) },
+                        // Adding to a total only applies to today; an earlier date edits its final amount.
+                        onLog = { if (shownDay == state.date) progressHabitId = it.id else { correctHabitId = it.id; correctDate = shownDay.toString() } },
+                        onOpen = { actionsHabitId = it.id },
                         onCreate = { showCreate = true },
-                        onReminder = { reminderHabitId = it }, notificationsAllowed = notificationsAllowed,
+                        onManage = { showManage = true },
+                        onProfile = { destinationName = Destination.PROFILE.name },
+                        notificationsAllowed = notificationsAllowed,
                         onRequestNotifications = { requestNotificationAccess() },
-                        onEdit = { editHabitId = it },
-                        onCorrect = { correctHabitId = it; correctDate = state.date.toString() },
-                        onNote = { noteHabitId = it; noteDate = state.date.toString() },
                     )
                     Destination.PROGRESS -> ProgressScreen(
                         state = state,
@@ -211,6 +242,20 @@ fun HabitQuestApp(
         }
     }
 
+    if (actionsHabitId != null) {
+        habitsOn(state.habits, state.history, shownDay, state.date).find { it.id == actionsHabitId }?.let { habit ->
+            HabitActionsSheet(
+                habit = habit, completedDays = completedDays(habit, state.history, state.date),
+                note = state.notes.find { it.habitId == habit.id && it.date == shownDay }?.body,
+                onDismiss = { actionsHabitId = null },
+                onCorrect = { actionsHabitId = null; correctHabitId = habit.id; correctDate = shownDay.toString() },
+                onNote = { actionsHabitId = null; noteHabitId = habit.id; noteDate = shownDay.toString() },
+                onReminder = { actionsHabitId = null; reminderHabitId = habit.id },
+                onEdit = { actionsHabitId = null; editHabitId = habit.id },
+                onProgress = { actionsHabitId = null; selectedProgressHabit = habit.id; destinationName = Destination.PROGRESS.name },
+            )
+        }
+    }
     state.habits.find { it.id == progressHabitId }?.let { habit ->
         LogProgressDialog(
             habit = habit,
