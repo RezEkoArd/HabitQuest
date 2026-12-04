@@ -52,4 +52,24 @@ class HabitHistoryTest {
         assertEquals(3, bestStreak(habit, records, today))
         assertEquals(5, summarizeMonth(habit, records, YearMonth.from(today), today).completedDays)
     }
+
+    private fun done(daysAgo: Long) = DailyHabitProgress(1, today.minusDays(daysAgo), 15, 15)
+
+    @Test fun currentStreakWaitsForTodayAndStopsAtTheLastMiss() {
+        val untilYesterday = listOf(done(1), done(2), done(3), done(5), done(6))
+        assertEquals(3, currentStreak(habit, untilYesterday, today))
+        assertEquals(4, currentStreak(habit, untilYesterday + done(0), today))
+        assertEquals(3, currentStreak(habit, untilYesterday + DailyHabitProgress(1, today, 15, 4), today))
+        assertEquals(0, currentStreak(habit, listOf(done(2), done(3)), today))
+        assertEquals(0, currentStreak(habit, emptyList(), today))
+    }
+
+    @Test fun currentStreakSkipsRestDaysButPartialWorkOnThemBreaksIt() {
+        // 25 October 2026 is a Sunday; the habit runs on Monday, Wednesday, and Friday.
+        val workout = habit.copy(plans = listOf(HabitPlan(habit.startedOn, 15, "menit", 0b0010101)))
+        val records = listOf(done(2), done(4), done(6))
+        assertEquals(3, currentStreak(workout, records, today))
+        assertEquals(bestStreak(workout, records, today), currentStreak(workout, records, today))
+        assertEquals(1, currentStreak(workout, records + DailyHabitProgress(1, today.minusDays(3), 15, 5), today))
+    }
 }

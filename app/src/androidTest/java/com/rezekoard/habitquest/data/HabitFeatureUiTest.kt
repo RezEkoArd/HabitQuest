@@ -1,10 +1,12 @@
 package com.rezekoard.habitquest.data
 
+import android.Manifest
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.graphics.Rect
@@ -34,7 +36,11 @@ class HabitFeatureUiTest {
         add(node)
         repeat(node.childCount) { addAll(nodes(node.getChild(it))) }
     }
-    private fun tree() = nodes(instrumentation.uiAutomation.rootInActiveWindow)
+    private fun tree(): List<AccessibilityNodeInfo> {
+        // UiAutomation caches nodes; content scrolled into view inside a tall list item can otherwise stay missing.
+        if (Build.VERSION.SDK_INT >= 34) instrumentation.uiAutomation.clearCache()
+        return nodes(instrumentation.uiAutomation.rootInActiveWindow)
+    }
     private suspend fun label(text: String, forward: Boolean = true, allowScroll: Boolean = true): AccessibilityNodeInfo {
         delay(300)
         return withTimeout(15_000) {
@@ -103,6 +109,19 @@ class HabitFeatureUiTest {
             }
         }
     }
+    private suspend fun fillFirstField(text: String) = withTimeout(5_000) {
+        while (true) {
+            val input = tree().firstOrNull { it.isEditable }
+            if (input != null) {
+                check(input.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
+                    putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
+                }))
+                delay(400)
+                break
+            }
+            delay(100)
+        }
+    }
     private fun monitor(action: String, file: File) = object : Instrumentation.ActivityMonitor() {
         override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult? =
             if (intent.action == action) Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(Uri.fromFile(file))) else null
@@ -129,28 +148,22 @@ class HabitFeatureUiTest {
             repo.correctProgress(habitId, LocalDate.now(), 1)
             context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
             tap("Habit uji UI, 1 dari 3 km")
-            tap("Catatan")
-            withTimeout(5_000) {
-                while (true) {
-                    val input = tree().firstOrNull { it.isEditable }
-                    if (input != null) {
-                        check(input.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
-                            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "Lari santai di taman")
-                        }))
-                        delay(400)
-                        break
-                    }
-                    delay(100)
-                }
-            }
+            tap("Tambah catatan")
+            fillFirstField("Lari santai di taman")
             tap("Simpan catatan")
             withTimeout(5_000) { while (db.habitDao().allNotes().none { it.habitId == habitId && it.body == "Lari santai di taman" }) delay(100) }
+            tap("Kembali")
             tap("Progres")
-            label("Ringkasan semua habit", allowScroll = false)
-            tap("Bulanan")
-            tap("Mingguan")
+            label("Progres semua habit", allowScroll = false)
+            tap("Bulan")
+            tap("Minggu")
+            tap("Habit uji UI")
+            label("Edit habit", allowScroll = false)
+            tap("Kembali")
+            label("Per habit")
             tap("Profil")
-            tap("Edit nama profil", forward = false)
+            tap("Pengaturan", forward = false)
+            tap("Nama panggilan")
             replace(originalName ?: "Pengujian UI", "Nama uji")
             tap("Simpan nama")
             withTimeout(5_000) { while (db.habitDao().profile()?.displayName != "Nama uji") delay(100) }
@@ -159,25 +172,25 @@ class HabitFeatureUiTest {
             instrumentation.addMonitor(export)
             instrumentation.addMonitor(restore)
             monitoring = true
-            tap("Buat backup offline")
+            tap("Buat backup")
             withTimeout(8_000) { while (!file.exists() || file.length() == 0L) delay(100) }
             val backup = BackupCodec.decode(file.readText())
             assertEquals("Nama uji", backup.profile?.displayName)
             assertTrue(backup.habits.any { it.id == habitId })
             assertTrue(backup.notes.any { it.habitId == habitId && it.body == "Lari santai di taman" })
             tap("Pulihkan backup")
-            label("Pulihkan backup?", allowScroll = false)
+            label("Ganti dengan backup ini?", allowScroll = false)
             tap("Batal")
             repo.editProfileName("Nama setelah backup")
             tap("Pulihkan backup")
             tap("Ganti dan pulihkan")
-            label("Backup berhasil dipulihkan.", allowScroll = false)
+            label("Backup berhasil dipulihkan", allowScroll = false)
             tap("Mengerti")
             assertEquals("Nama uji", db.habitDao().profile()?.displayName)
             assertEquals(1, db.habitDao().progress(habitId, LocalDate.now().toEpochDay())?.amount)
             assertTrue(db.habitDao().allNotes().any { it.habitId == habitId && it.body == "Lari santai di taman" })
         } catch (error: Throwable) {
-            println("UI failure tree: " + tree().joinToString(" | ") { "${it.text}/${it.contentDescription} [scroll=${it.isScrollable}]" })
+            println("UI failure tree: " + tree().filter { it.isVisibleToUser }.mapNotNull { it.text ?: it.contentDescription }.joinToString(" | "))
             throw error
         } finally {
             if (monitoring) { instrumentation.removeMonitor(export); instrumentation.removeMonitor(restore) }
@@ -189,6 +202,81 @@ class HabitFeatureUiTest {
             else repo.editProfileName(originalName)
             HabitReminderManager(context).reconcileAll()
             file.delete()
+        }
+    }
+
+    @Test fun habitIsPlantedLoggedEditedAndArchivedThroughTheNewScreens(): Unit = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = HabitDatabase.getInstance(context)
+        val dao = db.habitDao()
+        val repo = HabitRepository(db)
+        val today = LocalDate.now().toEpochDay()
+        val fixtures = listOf("Habit uji awal", "Habit uji alur")
+        suspend fun removeFixtures() = dao.allHabits().filter { it.name in fixtures }.forEach { habit ->
+            HabitReminderManager(context).cancelAll(listOf(habit.id))
+            db.withTransaction { db.openHelper.writableDatabase.execSQL("DELETE FROM habits WHERE id = ?", arrayOf(habit.id)) }
+        }
+        suspend fun planted() = dao.allHabits().find { it.name == "Habit uji alur" }
+        suspend fun until(condition: suspend () -> Boolean) = withTimeout(5_000) { while (!condition()) delay(100) }
+        // Saving a reminder would otherwise open the system permission dialog over the app.
+        if (Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.POST_NOTIFICATIONS)
+        removeFixtures()
+        val hadProfile = dao.profile() != null
+        val hadCompletion = dao.allProgress().any { it.xpEarned > 0 }
+        try {
+            if (!hadProfile) repo.completeOnboarding("Pengujian UI")
+            repo.addHabit("Habit uji awal", "Personal", 1, "kali", null)
+            context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+
+            tap("Tambah habit")
+            label("Habit baru", allowScroll = false)
+            fillFirstField("Habit uji alur")
+            tap("Belajar")
+            tap("Jam berikutnya, 08")
+            tap("Tanam habit ini")
+            until { planted() != null }
+            val created = checkNotNull(planted())
+            assertEquals(listOf("Belajar", 3, "halaman", "08:00", 127), listOf(created.category, created.target, created.unit, created.reminderTime, created.weekdays))
+
+            tap("Habit uji alur, 0 dari 3 halaman, pengingat 08.00")
+            tap("Catat progres", forward = false)
+            tap("Tambah satu")
+            tap("Simpan progres")
+            until { dao.progress(created.id, today)?.amount == 2 }
+            tap("Selesaikan", forward = false)
+            until { dao.progress(created.id, today)?.amount == 3 }
+            assertEquals(20, dao.progress(created.id, today)?.xpEarned)
+            // The very first completion opens a badge; the undo stays reachable above its celebration.
+            if (!hadCompletion) label("Langkah awal!", allowScroll = false)
+            tap("Batalkan")
+            until { dao.progress(created.id, today)?.amount == 2 }
+            assertEquals(0, dao.progress(created.id, today)?.xpEarned)
+
+            tap("Edit habit")
+            tap("Tambah target")
+            tap("Simpan perubahan")
+            until { planted()?.target == 4 }
+            assertEquals("Today keeps its target", 3, dao.planAt(created.id, today)?.target)
+
+            tap("Arsipkan habit")
+            tap("Arsipkan")
+            until { planted()?.archived == true }
+            tap("Kembali")
+            label("Rencana hari ini")
+            assertEquals(2, dao.progress(created.id, today)?.amount)
+
+            tap("Kelola", forward = false)
+            label("Kelola habit", allowScroll = false)
+            val archivedCount = dao.allHabits().count { it.archived }
+            tap("Arsip ($archivedCount)")
+            label("Habit uji alur")
+        } catch (error: Throwable) {
+            println("UI failure tree: " + tree().filter { it.isVisibleToUser }.mapNotNull { it.text ?: it.contentDescription }.joinToString(" | "))
+            throw error
+        } finally {
+            removeFixtures()
+            if (!hadProfile) db.withTransaction { db.openHelper.writableDatabase.execSQL("DELETE FROM user_profile WHERE id = 1 AND displayName = 'Pengujian UI'") }
+            HabitReminderManager(context).reconcileAll()
         }
     }
 }

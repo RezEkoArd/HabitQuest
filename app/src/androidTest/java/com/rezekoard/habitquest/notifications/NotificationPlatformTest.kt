@@ -57,7 +57,7 @@ class NotificationPlatformTest {
             withTimeout(30_000) {
                 while (true) {
                     val texts = screenText(instrumentation.uiAutomation.rootInActiveWindow)
-                    if (texts.any { it.contains("Catat progres") } && texts.any { it.contains("Uji pengingat sementara") }) break
+                    if (texts.any { it.contains("Simpan progres") } && texts.any { it.contains("Uji pengingat sementara") }) break
                     delay(200)
                 }
             }

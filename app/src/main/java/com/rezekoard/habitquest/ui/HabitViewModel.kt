@@ -1,8 +1,10 @@
 package com.rezekoard.habitquest.ui
 
 import android.app.Application
+import android.content.Context
 import android.util.Log
 import android.net.Uri
+import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.rezekoard.habitquest.data.HabitDatabase
@@ -41,8 +43,6 @@ data class HabitUiState(
     val completedCount: Int get() = habits.count { it.isComplete }
     val todayHabits: List<Habit> get() = habits.filter { !it.isArchived && it.isScheduledOn(date) }
     val activeHabits: List<Habit> get() = habits.filter { !it.isArchived }
-    val initial: String get() = userName.trim().takeIf { it.isNotEmpty() }
-        ?.let { String(Character.toChars(it.codePointAt(0))).uppercase() } ?: "?"
 
     fun recordsFor(habit: Habit): List<DailyHabitProgress> =
         history.filter { it.habitId == habit.id && it.date != date } + DailyHabitProgress(habit.id, date, habit.target, habit.progress)
@@ -66,11 +66,20 @@ class HabitViewModel(application: Application) : AndroidViewModel(application) {
     private val mutableState = MutableStateFlow(HabitUiState(isLoading = true))
     val state = mutableState.asStateFlow()
     private var observation: Job? = null
+    private val settings = application.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    private val mutableTheme = MutableStateFlow(ThemeMode.entries.find { it.name == settings.getString("theme", null) } ?: ThemeMode.SYSTEM)
+    val theme = mutableTheme.asStateFlow()
     private var pendingRestore: StoredHabitData? = null
 
     init {
         reload()
         viewModelScope.launch { while (true) { dates.value = LocalDate.now(); delay(30_000) } }
+    }
+
+    /** A choice for this device only, so it is not part of the backup. */
+    fun setTheme(mode: ThemeMode) {
+        mutableTheme.value = mode
+        settings.edit { putString("theme", mode.name) }
     }
 
     fun reload() {
@@ -136,7 +145,7 @@ class HabitViewModel(application: Application) : AndroidViewModel(application) {
     }
     suspend fun editProfileName(name: String) = repository.editProfileName(name)
     suspend fun saveNote(id: Long, date: LocalDate, body: String) = repository.saveNote(id, date, body)
-    suspend fun moveHabit(id: Long, direction: Int) = repository.moveHabit(id, direction)
+    suspend fun reorderHabits(activeIds: List<Long>) = repository.reorderHabits(activeIds)
 
     suspend fun exportBackup(uri: Uri) = withContext(Dispatchers.IO) {
         val bytes = BackupCodec.encode(repository.snapshot()).toByteArray(Charsets.UTF_8)

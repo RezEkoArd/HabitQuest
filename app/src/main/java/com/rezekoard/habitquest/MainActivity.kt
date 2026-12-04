@@ -6,6 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rezekoard.habitquest.ui.HabitQuestApp
@@ -18,6 +21,7 @@ import com.rezekoard.habitquest.notifications.ACTION_OPEN_REMINDER
 import com.rezekoard.habitquest.notifications.EXTRA_HABIT_ID
 import com.rezekoard.habitquest.notifications.EXTRA_DATE
 import java.time.LocalDate
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
@@ -44,15 +48,21 @@ class MainActivity : ComponentActivity() {
         handleReminder(intent)
         enableEdgeToEdge()
         setContent {
-            HabitQuestTheme {
-                val model: HabitViewModel = viewModel()
-                val state by model.state.collectAsStateWithLifecycle()
-                val target by requestedHabit.collectAsStateWithLifecycle()
-                BackupRestoreHost(model::prepareRestore, model::restoreBackup) { requestRestore ->
+            val model: HabitViewModel = viewModel()
+            val state by model.state.collectAsStateWithLifecycle()
+            val theme by model.theme.collectAsStateWithLifecycle()
+            val target by requestedHabit.collectAsStateWithLifecycle()
+            var justWelcomed by rememberSaveable { mutableStateOf(false) }
+            HabitQuestTheme(theme) {
+                BackupRestoreHost(model::prepareRestore, model::restoreBackup, onExport = if (state.userName.isBlank()) null else model::exportBackup) { requestRestore ->
                     when {
                         state.isLoading -> StartupScreen()
                         state.storageError != null -> StartupScreen(state.storageError, model::reload)
-                        state.userName.isBlank() -> WelcomeScreen(model::completeOnboarding, onRestore = requestRestore)
+                        state.userName.isBlank() -> WelcomeScreen(onContinue = { name ->
+                            // Set first: the app appears as soon as the name is stored.
+                            justWelcomed = true
+                            try { model.completeOnboarding(name) } catch (error: Exception) { if (error !is CancellationException) justWelcomed = false; throw error }
+                        }, onRestore = requestRestore)
                         else -> HabitQuestApp(
                             state, model::advance, model::addHabit,
                             onUpdateReminder = model::updateReminder, onSyncReminders = model::syncReminders,
@@ -60,7 +70,8 @@ class MainActivity : ComponentActivity() {
                             onEditHabit = model::editHabit, onArchiveHabit = model::setArchived,
                             onCorrectProgress = model::correctProgress, onEditName = model::editProfileName,
                             onExportBackup = model::exportBackup, onRequestRestore = requestRestore,
-                            onSaveNote = model::saveNote, onMoveHabit = model::moveHabit,
+                            onSaveNote = model::saveNote, onReorderHabits = model::reorderHabits,
+                            theme = theme, onTheme = model::setTheme, justWelcomed = justWelcomed && state.habits.isEmpty(),
                         )
                     }
                 }

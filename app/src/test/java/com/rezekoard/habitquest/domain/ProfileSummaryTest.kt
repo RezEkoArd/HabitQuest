@@ -51,4 +51,30 @@ class ProfileSummaryTest {
         assertTrue(badges.first { it.id == "month" }.isUnlocked)
         assertFalse(achievementsFor(summarizeProfile(habits, thirtyDays.dropLast(1), today)).first { it.id == "month" }.isUnlocked)
     }
+
+    @Test fun levelTitlesChangeAtTheirThresholds() {
+        assertEquals(listOf("Pemula", "Pemula", "Perintis", "Perintis", "Penumbuh", "Penumbuh", "Konsisten"), listOf(1, 2, 3, 4, 5, 9, 10).map(::levelTitle))
+    }
+
+    private val badgeOrder = listOf("first", "week", "month")
+
+    @Test fun onlyProgressIsCelebrated() {
+        val before = Milestones(7, setOf("first"))
+        assertTrue(before.since(before, badgeOrder).isEmpty())
+        assertEquals(listOf(Milestone.Level(8)), Milestones(8, setOf("first")).since(before, badgeOrder))
+        assertTrue("An undo earns nothing", before.since(Milestones(8, setOf("first", "week")), badgeOrder).isEmpty())
+    }
+
+    @Test fun levelComesBeforeBadgesAndSkippedLevelsShowOnlyTheHighest() {
+        val news = Milestones(5, setOf("first", "week", "month")).since(Milestones(2, setOf("first")), badgeOrder)
+        assertEquals(listOf(Milestone.Level(5), Milestone.Badge("week"), Milestone.Badge("month")), news)
+    }
+
+    @Test fun pendingCelebrationDisappearsWhenItsMilestoneIsUndone() {
+        val afterUndo = Milestones(7, setOf("first"))
+        assertFalse(afterUndo.includes(Milestone.Level(8)))
+        assertTrue(afterUndo.includes(Milestone.Level(7)))
+        assertFalse(afterUndo.includes(Milestone.Badge("week")))
+        assertTrue(afterUndo.includes(Milestone.Badge("first")))
+    }
 }

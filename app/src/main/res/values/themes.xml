@@ -2,6 +2,7 @@
     <style name="Theme.HabitQuest" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:colorAccent">#28634C</item>
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:colorAccent">#1F6B45</item>
     </style>
 </resources>

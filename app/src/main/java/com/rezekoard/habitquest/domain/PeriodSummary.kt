@@ -48,3 +48,18 @@ fun comparePeriods(habits: List<Habit>, records: List<DailyHabitProgress>, today
     return PeriodComparison(start, end, summarizePeriod(habits, records, start, end, today),
         summarizePeriod(habits, records, previousStart, comparisonEnd, today))
 }
+
+/** One chart bar: a day of a week, or the part of a Monday-to-Sunday week that falls inside a month. */
+data class PeriodSlice(val start: LocalDate, val end: LocalDate, val summary: PeriodSummary)
+
+fun slicePeriod(habits: List<Habit>, records: List<DailyHabitProgress>, start: LocalDate, end: LocalDate, monthly: Boolean, today: LocalDate): List<PeriodSlice> {
+    val inPeriod = records.filter { it.date in start..end }
+    return buildList {
+        var from = start
+        while (from <= end) {
+            val to = if (monthly) minOf(end, from.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))) else from
+            add(PeriodSlice(from, to, summarizePeriod(habits, inPeriod, from, to, today)))
+            from = to.plusDays(1)
+        }
+    }
+}

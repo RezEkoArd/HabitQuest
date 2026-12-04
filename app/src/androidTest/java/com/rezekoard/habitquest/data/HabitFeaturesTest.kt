@@ -47,12 +47,15 @@ class HabitFeaturesTest {
             val archived = repo.addHabit("B", "Personal", 1, "kali", null)
             val last = repo.addHabit("C", "Personal", 1, "kali", null)
             repo.setArchived(archived, true)
-            repo.moveHabit(last, -1)
-            assertEquals(listOf(last, first), repo.snapshot().habits.filter { !it.archived }.map { it.id })
-            repo.moveHabit(last, -1) // Already first.
+            repo.reorderHabits(listOf(last, first))
+            assertEquals("The archived habit keeps its place", listOf(last, archived, first), repo.snapshot().habits.map { it.id })
+            // A list from before another change must not scramble the order.
+            listOf(listOf(last), listOf(last, archived), listOf(last, last)).forEach { stale ->
+                try { repo.reorderHabits(stale); fail("$stale must be rejected") } catch (_: IllegalArgumentException) { }
+            }
             val added = repo.addHabit("D", "Personal", 1, "kali", null)
             assertEquals(listOf(last, first, added), repo.snapshot().habits.filter { !it.archived }.map { it.id })
-            repo.moveHabit(last, 1)
+            repo.reorderHabits(listOf(first, last, added))
             assertEquals(listOf(first, last, added), repo.snapshot().habits.filter { !it.archived }.map { it.id })
         } finally { db.close() }
     }
@@ -65,7 +68,7 @@ class HabitFeaturesTest {
             val first = repo.addHabit("A", "Personal", 1, "kali", null)
             val second = repo.addHabit("B", "Personal", 1, "kali", null)
             repo.saveNote(first, monday, "Catatan tersimpan")
-            repo.moveHabit(second, -1)
+            repo.reorderHabits(listOf(second, first))
             val snapshot = repo.snapshot()
             val json = BackupCodec.encode(snapshot)
             assertEquals(snapshot, BackupCodec.decode(json))

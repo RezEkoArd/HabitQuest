@@ -2,11 +2,14 @@ package com.rezekoard.habitquest.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.*
@@ -14,175 +17,147 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.rezekoard.habitquest.R
 import com.rezekoard.habitquest.domain.Achievement
 import com.rezekoard.habitquest.domain.achievementsFor
+import com.rezekoard.habitquest.domain.levelTitle
 import com.rezekoard.habitquest.domain.summarizeProfile
 
 @Composable
-fun ProfileScreen(state: HabitUiState, onEditName: () -> Unit = {}, onManageHabits: () -> Unit = {}, onExport: () -> Unit = {}, onRestore: () -> Unit = {}) {
-    val summary = remember(state.habits, state.history, state.date) {
-        summarizeProfile(state.habits, state.habits.flatMap(state::recordsFor), state.date)
-    }
-    val badges = achievementsFor(summary)
-    var selectedBadgeId by rememberSaveable { mutableStateOf<String?>(null) }
+fun ProfileScreen(state: HabitUiState, onSettings: () -> Unit = {}, onManageHabits: () -> Unit = {}) {
+    val summary = remember(state.habits, state.history, state.date) { summarizeProfile(state.habits, state.history, state.date) }
+    val badges = remember(summary) { achievementsFor(summary) }
+    var openBadge by rememberSaveable { mutableStateOf<String?>(null) }
 
     LazyColumn(
         Modifier.widthIn(max = 600.dp).fillMaxSize(),
-        contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 15.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item(key = "identity") {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier.size(72.dp).background(SoftGreen, RoundedCornerShape(24.dp)),
-                    contentAlignment = Alignment.Center,
-                ) { Text(state.initial, color = Forest, fontSize = 30.sp, fontWeight = FontWeight.SemiBold) }
-                Spacer(Modifier.height(13.dp))
-                Text(state.userName, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(5.dp))
-                Text("Menumbuhkan versi terbaik diri sendiri.", color = Muted, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        item(key = "name") {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(state.userName, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
+                FilledIconButton(
+                    onClick = onSettings, shape = RoundedCornerShape(16.dp), modifier = Modifier.size(48.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = Ink),
+                ) { Icon(painterResource(R.drawable.ic_settings), "Pengaturan") }
             }
         }
-        item(key = "journey") { ProfileJourney(state) }
-        item(key = "actions") {
-            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, Hairline)) {
-                Column(Modifier.fillMaxWidth().padding(8.dp)) {
-                    TextButton(onClick = onEditName, modifier = Modifier.fillMaxWidth()) { Text("Edit nama profil") }
-                    TextButton(onClick = onManageHabits, modifier = Modifier.fillMaxWidth()) { Text("Kelola habit dan arsip") }
-                    HorizontalDivider(color = Hairline)
-                    TextButton(onClick = onExport, modifier = Modifier.fillMaxWidth()) { Text("Buat backup offline") }
-                    TextButton(onClick = onRestore, modifier = Modifier.fillMaxWidth()) { Text("Pulihkan backup") }
+        item(key = "level") { LevelPanel(state.level, state.xp) }
+        item(key = "stats") {
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val modifier = Modifier.weight(1f).fillMaxHeight()
+                Stat("${summary.activeDaysThisMonth}", "Hari aktif bulan ini", modifier)
+                Stat("${summary.longestHabitStreak}", "Streak terbaik", modifier)
+                Stat("${summary.habitCount}", "Habit aktif", modifier)
+            }
+        }
+        item(key = "badges") {
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Badge", Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+                Text("${badges.count { it.isUnlocked }} dari ${badges.size} terbuka", style = MaterialTheme.typography.bodyMedium, color = Muted)
+            }
+        }
+        items(badges, key = { it.id }) { badge -> BadgeRow(badge) { openBadge = badge.id } }
+        item(key = "manage") {
+            RowCard {
+                Row(
+                    Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onManageHabits).heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Icon(painterResource(R.drawable.ic_sprout), null, Modifier.size(24.dp), tint = Forest)
+                    Text("Kelola habit dan arsip", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Muted)
                 }
             }
         }
-        item(key = "achievements") {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Koleksi pencapaian", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                Text("${badges.count { it.isUnlocked }} / ${badges.size}", style = MaterialTheme.typography.bodySmall, color = Muted)
-            }
-            Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                badges.forEach { badge ->
-                    AchievementCard(badge, Modifier.weight(1f)) { selectedBadgeId = badge.id }
-                }
-            }
-        }
-        item(key = "statistics") {
-            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, Hairline)) {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
-                    ProfileStat("Hari aktif bulan ini", "${summary.activeDaysThisMonth} hari", icon = { Icon(Icons.Outlined.DateRange, null, tint = Forest) })
-                    HorizontalDivider(color = Hairline)
-                    ProfileStat("Streak terbaik", "${summary.longestHabitStreak} hari", icon = { Icon(painterResource(R.drawable.ic_flame), null, tint = Forest) })
-                    HorizontalDivider(color = Hairline)
-                    ProfileStat("Habit aktif", "${summary.habitCount} habit", icon = { Icon(painterResource(R.drawable.ic_sprout), null, tint = Forest) })
-                }
-            }
-        }
-        item(key = "encouragement") {
-            Text("Tanpa pengurangan XP saat melewatkan hari.\nBesok selalu bisa mulai lagi.", Modifier.fillMaxWidth(), color = Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
-        }
-        item(key = "local") {
-            Text("Statistik dan badge dihitung dari catatanmu. Data disimpan secara lokal di perangkat ini.", style = MaterialTheme.typography.bodySmall, color = Muted)
-        }
+        item(key = "kind") { Text("Melewatkan hari tidak mengurangi XP.", Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, color = Muted, textAlign = TextAlign.Center) }
     }
 
-    badges.find { it.id == selectedBadgeId }?.let { badge ->
-        AlertDialog(
-            onDismissRequest = { selectedBadgeId = null },
-            containerColor = MaterialTheme.colorScheme.surface,
-            icon = { BadgeIcon(badge, Modifier.size(32.dp)) },
-            title = { Text(badge.title) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(badge.description)
-                    Text(if (badge.isUnlocked) "Badge sudah terbuka. Pertahankan langkah baikmu!" else "Belum terbuka. Sedikit demi sedikit tetap berarti.", color = Muted)
-                    Text("${badge.displayedProgress} / ${badge.target} ${badge.unit}", style = MaterialTheme.typography.labelLarge)
-                    LinearProgressIndicator(
-                        progress = { badge.displayedProgress.toFloat() / badge.target },
-                        modifier = Modifier.fillMaxWidth().height(5.dp), color = Forest, trackColor = Hairline,
-                        gapSize = 0.dp, drawStopIndicator = {},
-                    )
-                }
-            },
-            confirmButton = { TextButton(onClick = { selectedBadgeId = null }) { Text("Mengerti") } },
-        )
-    }
-}
-
-@Composable
-private fun ProfileJourney(state: HabitUiState) {
-    val title = when (state.level) { in 1..2 -> "Pemula"; in 3..4 -> "Perintis"; in 5..9 -> "Penumbuh"; else -> "Konsisten" }
-    Surface(color = DeepForest, contentColor = Color(0xFFF3F7EB), shape = RoundedCornerShape(23.dp)) {
-        Column(Modifier.fillMaxWidth().padding(20.dp)) {
-            Text("PERJALANANMU", style = MaterialTheme.typography.labelSmall, color = Color(0xFFD3E0CA))
-            Spacer(Modifier.height(7.dp))
-            Text("Level ${state.level} · $title", style = MaterialTheme.typography.headlineSmall)
-            Spacer(Modifier.height(20.dp))
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("${state.xp} XP terkumpul", style = MaterialTheme.typography.bodyMedium)
-                Text("${100 - state.xp % 100} XP lagi", style = MaterialTheme.typography.bodySmall, color = Color(0xFFD3E0CA))
+    badges.find { it.id == openBadge }?.let { badge ->
+        HabitSheet(badge.title, if (badge.isUnlocked) "Badge terbuka" else "Badge terkunci", onDismiss = { openBadge = null }) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                BadgeMedal(badge, 64.dp)
+                Text(badge.description, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
             }
-            Spacer(Modifier.height(10.dp))
-            LinearProgressIndicator(
-                progress = { (state.xp % 100) / 100f },
-                modifier = Modifier.fillMaxWidth().height(5.dp).semantics { contentDescription = "Kemajuan menuju level ${state.level + 1}" },
-                color = Color(0xFFC7DEA4), trackColor = Color.White.copy(alpha = .15f), gapSize = 0.dp, drawStopIndicator = {},
-            )
+            BadgeProgress(badge, 12.dp)
+            Text("${badge.displayedProgress} dari ${badge.target} ${badge.unit}", style = MaterialTheme.typography.labelLarge)
+            PrimaryButton("Tutup", { openBadge = null })
         }
     }
 }
 
 @Composable
-private fun AchievementCard(badge: Achievement, modifier: Modifier, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 146.dp).semantics {
-            contentDescription = "${badge.title}, ${if (badge.isUnlocked) "terbuka" else "terkunci"}. Lihat syarat badge"
-        },
-        color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, Hairline),
-    ) {
-        Column(Modifier.padding(horizontal = 7.dp, vertical = 15.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            BadgeIcon(badge, Modifier.size(29.dp))
-            Spacer(Modifier.height(11.dp))
-            Text(badge.title, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, color = if (badge.isUnlocked) Ink else Muted)
-            Spacer(Modifier.height(5.dp))
-            Text(if (badge.isUnlocked) "Terbuka" else "Terkunci", style = MaterialTheme.typography.labelSmall, color = if (badge.isUnlocked) Forest else Muted)
+private fun LevelPanel(level: Int, xp: Int) {
+    Surface(color = DeepForest, contentColor = OnGarden, shape = RoundedCornerShape(24.dp)) {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(Modifier.semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Box(Modifier.size(76.dp).background(Sun, RoundedCornerShape(26.dp)), contentAlignment = Alignment.Center) {
+                    val size = with(LocalDensity.current) { (if (level < 100) 36.dp else 28.dp).toSp() }
+                    Text("$level", Modifier.semantics { contentDescription = "Level $level" }, style = MaterialTheme.typography.headlineLarge.copy(fontSize = size, lineHeight = size * 1.2f), color = OnSun)
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(levelTitle(level), style = MaterialTheme.typography.headlineSmall)
+                    Text("$xp XP terkumpul", style = MaterialTheme.typography.bodyLarge, color = GardenMuted)
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LinearProgressIndicator(
+                    progress = { (xp % 100) / 100f }, modifier = Modifier.fillMaxWidth().height(12.dp).clearAndSetSemantics { },
+                    color = Sun, trackColor = GardenSoil, gapSize = 0.dp, drawStopIndicator = {},
+                )
+                Text("${100 - xp % 100} XP lagi ke level ${level + 1}", style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }
 
 @Composable
-private fun BadgeIcon(badge: Achievement, modifier: Modifier) {
-    val tint = if (badge.isUnlocked) Color(0xFFA76B22) else Muted.copy(alpha = .65f)
-    when {
-        badge.id == "first" -> Icon(painterResource(R.drawable.ic_sprout), null, modifier, tint = tint)
-        badge.id == "week" -> Icon(painterResource(R.drawable.ic_flame), null, modifier, tint = tint)
-        !badge.isUnlocked -> Icon(Icons.Outlined.Lock, null, modifier, tint = tint)
-        else -> Icon(Icons.Outlined.Star, null, modifier, tint = tint)
+private fun BadgeRow(badge: Achievement, onClick: () -> Unit) {
+    Surface(onClick = onClick, color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, Hairline)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 88.dp).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            BadgeMedal(badge, 56.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(badge.title, style = MaterialTheme.typography.titleMedium)
+                if (!badge.isUnlocked) BadgeProgress(badge, 8.dp)
+                Text(if (badge.isUnlocked) badge.summary else "${badge.displayedProgress} dari ${badge.target} ${badge.unit}", style = MaterialTheme.typography.bodyMedium, color = Muted)
+            }
+        }
     }
 }
 
 @Composable
-private fun ProfileStat(label: String, value: String, icon: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) { icon() }
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.labelLarge)
+private fun BadgeProgress(badge: Achievement, height: Dp) = LinearProgressIndicator(
+    progress = { badge.displayedProgress.toFloat() / badge.target }, modifier = Modifier.fillMaxWidth().height(height).clearAndSetSemantics { },
+    color = Forest, trackColor = Hairline, gapSize = 0.dp, drawStopIndicator = {},
+)
+
+@Composable
+private fun BadgeMedal(badge: Achievement, size: Dp) {
+    Box(Modifier.size(size).background(if (badge.isUnlocked) Sun else ArchivedTint, CircleShape), contentAlignment = Alignment.Center) {
+        val icon = when {
+            !badge.isUnlocked -> rememberVectorPainter(Icons.Outlined.Lock)
+            badge.id == "first" -> painterResource(R.drawable.ic_sprout)
+            badge.id == "week" -> painterResource(R.drawable.ic_flame)
+            else -> rememberVectorPainter(Icons.Outlined.Star)
+        }
+        Icon(icon, null, Modifier.size(size / 2), tint = if (badge.isUnlocked) OnSun else Muted)
     }
 }
 
 @Preview(showBackground = true, widthDp = 393, heightDp = 852)
 @Composable
 private fun ProfilePreview() {
-    HabitQuestTheme { ProfileScreen(HabitUiState()) }
+    HabitQuestTheme { ProfileScreen(HabitUiState(userName = "Sari")) }
 }

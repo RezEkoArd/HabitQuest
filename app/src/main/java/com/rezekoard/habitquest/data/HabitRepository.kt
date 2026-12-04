@@ -107,18 +107,14 @@ class HabitRepository(private val database: HabitDatabase, private val today: ()
         else dao.saveNote(HabitNoteEntity(id, date.toEpochDay(), text))
     }
 
-    /** Move within active habits; normalize all positions to keep ordering bounded and deterministic. */
-    suspend fun moveHabit(id: Long, direction: Int) = database.withTransaction {
-        require(direction == -1 || direction == 1)
-        val all = dao.allHabits().toMutableList()
-        val active = all.filter { !it.archived }
-        val index = active.indexOfFirst { it.id == id }
-        check(index >= 0)
-        val neighbor = active.getOrNull(index + direction) ?: return@withTransaction
-        val from = all.indexOfFirst { it.id == id }
-        val to = all.indexOfFirst { it.id == neighbor.id }
-        val temporary = all[from]; all[from] = all[to]; all[to] = temporary
-        all.forEachIndexed { position, habit -> dao.updateHabit(habit.copy(sortOrder = position)) }
+    /** Puts active habits in the order of [activeIds]; archived habits keep their places between them. */
+    suspend fun reorderHabits(activeIds: List<Long>) = database.withTransaction {
+        val all = dao.allHabits()
+        val active = all.filter { !it.archived }.associateBy { it.id }
+        require(activeIds.size == active.size && activeIds.toSet() == active.keys) { "Daftar habit sudah berubah." }
+        val next = activeIds.iterator()
+        all.map { if (it.archived) it else active.getValue(next.next()) }
+            .forEachIndexed { position, habit -> if (habit.sortOrder != position) dao.updateHabit(habit.copy(sortOrder = position)) }
     }
 
     suspend fun restore(data: StoredHabitData) {

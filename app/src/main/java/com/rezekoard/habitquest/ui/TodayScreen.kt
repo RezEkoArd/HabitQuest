@@ -96,7 +96,7 @@ fun TodayScreen(
         item(key = "header") { TodayHeader(state, day, onProfile) }
         item(key = "week") { WeekStrip(week, day, state.date, onSelectDay) }
         if (!notificationsAllowed && state.activeHabits.any { it.reminderTime != null }) {
-            item(key = "notification-access") { NotificationNotice(onRequestNotifications) }
+            item(key = "notification-access") { NotificationNotice("Pengingat habit belum bisa muncul.", onRequestNotifications) }
         }
         if (shown.habits.isEmpty()) {
             item(key = "empty") {
@@ -182,15 +182,15 @@ private fun WeekStrip(week: List<WeekDay>, selected: LocalDate, today: LocalDate
 }
 
 @Composable
-private fun NotificationNotice(onRequest: () -> Unit) {
+internal fun NotificationNotice(text: String, onRequest: () -> Unit) {
     Surface(color = SunSoft, contentColor = OnSunSoft, shape = RoundedCornerShape(20.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(Icons.Outlined.Notifications, null)
             Column(Modifier.weight(1f)) {
                 Text("Notifikasi belum aktif", style = MaterialTheme.typography.titleMedium)
-                Text("Pengingat habit belum bisa muncul.", style = MaterialTheme.typography.bodySmall)
+                Text(text, style = MaterialTheme.typography.bodySmall)
             }
-            Button(onClick = onRequest, shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = OnSunSoft, contentColor = Color.White), modifier = Modifier.heightIn(min = 48.dp)) { Text("Izinkan") }
+            Button(onClick = onRequest, shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = OnSunSoft, contentColor = SunSoft), modifier = Modifier.heightIn(min = 48.dp)) { Text("Izinkan") }
         }
     }
 }
@@ -230,7 +230,7 @@ private fun Garden(day: WeekDay, isToday: Boolean, grown: Map<Long, Int>, xp: In
 }
 
 @Composable
-private fun EmptyGarden(stage: PlantStage, title: String, text: String, action: String? = null, onAction: () -> Unit = {}) {
+internal fun EmptyGarden(stage: PlantStage, title: String, text: String, action: String? = null, onAction: () -> Unit = {}) {
     Surface(color = DeepForest, contentColor = OnGarden, shape = RoundedCornerShape(28.dp)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Plant(stage, Modifier.size(168.dp))
@@ -240,7 +240,7 @@ private fun EmptyGarden(stage: PlantStage, title: String, text: String, action: 
             Text(text, style = MaterialTheme.typography.bodyLarge, color = GardenMuted, textAlign = TextAlign.Center)
             if (action != null) {
                 Spacer(Modifier.height(24.dp))
-                Button(onClick = onAction, shape = RoundedCornerShape(18.dp), colors = ButtonDefaults.buttonColors(containerColor = Leaf, contentColor = DeepForest), modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Button(onClick = onAction, shape = RoundedCornerShape(18.dp), colors = ButtonDefaults.buttonColors(containerColor = Leaf, contentColor = OnLeaf), modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     Text(action, style = MaterialTheme.typography.titleMedium)
                 }
             }
@@ -294,12 +294,13 @@ private fun HabitCard(habit: Habit, isToday: Boolean, onComplete: () -> Unit, on
 
 @Composable
 private fun AddHabitButton(onCreate: () -> Unit) {
+    val outline = LocalPalette.current.dash
     TextButton(
         onClick = onCreate, shape = RoundedCornerShape(18.dp),
         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).drawBehind {
             val stroke = 2.dp.toPx()
             drawRoundRect(
-                Color(0xFFA9BFA8), topLeft = Offset(stroke / 2, stroke / 2),
+                outline, topLeft = Offset(stroke / 2, stroke / 2),
                 size = Size(size.width - stroke, size.height - stroke), cornerRadius = CornerRadius(18.dp.toPx()),
                 style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))),
             )

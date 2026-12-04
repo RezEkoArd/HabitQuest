@@ -45,4 +45,35 @@ class PeriodSummaryTest {
         assertEquals(0, result.current.percent)
         assertNull(result.difference)
     }
+
+    private val daily = habit.copy(id = 2, startedOn = LocalDate.of(2026, 11, 2), plans = listOf(HabitPlan(LocalDate.of(2026, 11, 2), 3, "km", 127)))
+
+    @Test fun weekHasOneSlicePerDayAndFutureDaysStayEmpty() {
+        val start = LocalDate.of(2026, 11, 16)
+        val today = start.plusDays(2)
+        val slices = slicePeriod(listOf(daily), listOf(DailyHabitProgress(2, start, 3, 3), DailyHabitProgress(2, start.plusDays(1), 3, 1)), start, start.plusDays(6), monthly = false, today = today)
+        assertEquals(7, slices.size)
+        assertEquals(listOf(1 to 1, 0 to 1, 0 to 1, 0 to 0, 0 to 0, 0 to 0, 0 to 0), slices.map { it.summary.completed to it.summary.scheduled })
+    }
+
+    @Test fun monthSlicesFollowCalendarWeeksWithoutLeavingTheMonth() {
+        val start = LocalDate.of(2026, 11, 1) // A Sunday, so the first slice is a single day.
+        val end = LocalDate.of(2026, 11, 30)
+        val slices = slicePeriod(listOf(daily), emptyList(), start, end, monthly = true, today = end)
+        assertEquals(listOf(1 to 1, 2 to 8, 9 to 15, 16 to 22, 23 to 29, 30 to 30), slices.map { it.start.dayOfMonth to it.end.dayOfMonth })
+        assertEquals(listOf(0, 7, 7, 7, 7, 1), slices.map { it.summary.scheduled })
+    }
+
+    @Test fun slicesAddUpToTheWholePeriod() {
+        val start = LocalDate.of(2026, 11, 1)
+        val end = LocalDate.of(2026, 11, 30)
+        val today = LocalDate.of(2026, 11, 18)
+        val habits = listOf(daily, habit)
+        val records = (2..18).filter { it % 3 != 0 }.map { DailyHabitProgress(2, start.withDayOfMonth(it), 3, 3) } +
+            listOf(DailyHabitProgress(1, start.withDayOfMonth(4), 3, 3), DailyHabitProgress(1, start.withDayOfMonth(6), 3, 2), DailyHabitProgress(2, LocalDate.of(2026, 10, 31), 3, 3))
+        val whole = summarizePeriod(habits, records, start, end, today)
+        val slices = slicePeriod(habits, records, start, end, monthly = true, today = today).map { it.summary }
+        assertEquals(whole, PeriodSummary(slices.sumOf { it.completed }, slices.sumOf { it.scheduled }, slices.sumOf { it.activeDays }, slices.sumOf { it.xp }))
+        assertTrue(whole.completed > 0)
+    }
 }

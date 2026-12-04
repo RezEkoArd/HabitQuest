@@ -66,3 +66,17 @@ fun bestStreak(habit: Habit, records: List<DailyHabitProgress>, today: LocalDate
     }
     return longest
 }
+
+/** Completed days in a row up to [today]. Rest days are skipped, and an unfinished today does not break it yet. */
+fun currentStreak(habit: Habit, records: List<DailyHabitProgress>, today: LocalDate): Int {
+    val byDate = records.filter { it.habitId == habit.id }.associateBy { it.date }
+    var streak = 0
+    var date = today
+    while (date >= habit.startedOn) {
+        val record = byDate[date]
+        if (record?.isComplete == true) streak++
+        else if (date != today && (habit.isScheduledOn(date) || (record?.amount ?: 0) > 0)) break
+        date = date.minusDays(1)
+    }
+    return streak
+}
