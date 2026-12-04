@@ -208,7 +208,7 @@ internal fun FreeDaysPrivacyScreen(counter: FreeDayCounter, hasDeviceLock: Boole
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             RowCard { SettingRow(rememberVectorPainter(Icons.Outlined.Person), "Nama di aplikasi", onAlias, value = counter.alias, enabled = !saving) }
             RowCard {
-                ToggleRow("Kunci halaman ini", lockDetail(hasDeviceLock), counter.locked && hasDeviceLock, !saving && hasDeviceLock) { onChange(counter.copy(locked = it)) }
+                LockRows(counter.locked, hasDeviceLock, !saving) { onChange(counter.copy(locked = it)) }
                 RowDivider()
                 ToggleRow("Tampilkan di Hari Ini", TODAY_DETAIL, counter.onToday, !saving) { onChange(counter.copy(onToday = it)) }
                 RowDivider()

@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -49,10 +51,6 @@ internal const val TODAY_DETAIL = "Kartu kecil di bawah kebunmu. Kalau mati, buk
 private val ButtonDate = DateTimeFormatter.ofPattern("EEE, d MMMM yyyy", CounterLocale)
 internal val CounterDate: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", CounterLocale)
 internal val ShortMoment: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, d MMM, HH.mm", CounterLocale)
-
-internal fun lockDetail(hasDeviceLock: Boolean) =
-    if (hasDeviceLock) "Dibuka dengan sidik jari atau PIN HP. Isinya juga disembunyikan dari daftar aplikasi terakhir."
-    else "HP ini belum punya PIN atau sidik jari. Atur dulu di Setelan HP."
 
 /** First step of "Tambah": something to do, or something to stop. */
 @Composable
@@ -89,6 +87,28 @@ internal fun ToggleRow(title: String, detail: String, checked: Boolean, enabled:
             Text(detail, style = MaterialTheme.typography.bodySmall, color = Muted)
         }
         Switch(checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+/** The page's lock, and the way to the phone settings that hold the PIN and fingerprint it uses. */
+@Composable
+internal fun LockRows(locked: Boolean, hasDeviceLock: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    val context = LocalContext.current
+    ToggleRow(
+        "Kunci halaman ini",
+        if (hasDeviceLock) "Dibuka dengan sidik jari atau PIN HP. Isinya juga disembunyikan dari daftar aplikasi terakhir." else "HP ini belum punya PIN atau sidik jari. Atur dulu di bawah ini.",
+        locked && hasDeviceLock, enabled && hasDeviceLock, onChange,
+    )
+    RowDivider()
+    Row(
+        Modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button, onClick = context::openDeviceLockSettings).heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("Atur PIN dan sidik jari", style = MaterialTheme.typography.titleMedium)
+            Text("Membuka Setelan HP.", style = MaterialTheme.typography.bodySmall, color = Muted)
+        }
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Muted)
     }
 }
 
@@ -160,7 +180,7 @@ internal fun FreeDaysSetupScreen(hasDeviceLock: Boolean, saving: Boolean, onClos
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
         )
         RowCard {
-            ToggleRow("Kunci halaman ini", lockDetail(hasDeviceLock), locked && hasDeviceLock, !saving && hasDeviceLock) { locked = it }
+            LockRows(locked, hasDeviceLock, !saving) { locked = it }
             RowDivider()
             ToggleRow("Tampilkan di Hari Ini", TODAY_DETAIL, onToday, !saving) { onToday = it }
         }

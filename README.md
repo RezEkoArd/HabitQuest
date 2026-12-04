@@ -338,7 +338,7 @@ Hari ini belum masuk total, sehingga relapse hari ini mengulang hitungan tetapi 
 
 Buka ikon pengaturan di halaman penghitung untuk mengganti nama, mengunci halaman, menyembunyikan kartu atau angkanya, mengikutkan data ke backup, dan menghapus semua data penghitung.
 
-- **Kunci** memakai sidik jari, PIN, pola, atau sandi HP. Aplikasi tidak pernah menerima atau menyimpannya. Halaman terkunci lagi setelah ditutup atau aplikasi ditinggalkan, dan isinya kosong di daftar aplikasi terakhir serta tangkapan layar. HP tanpa kunci layar tidak dapat memakai pilihan ini.
+- **Kunci** memakai sidik jari, PIN, pola, atau sandi HP. Aplikasi tidak pernah menerima atau menyimpannya. Halaman terkunci lagi setelah ditutup atau aplikasi ditinggalkan, dan isinya kosong di daftar aplikasi terakhir serta tangkapan layar. PIN dan sidik jari diatur di Setelan HP, bukan di aplikasi; tekan **Atur PIN dan sidik jari** di halaman ini atau di form awal untuk membukanya. HP tanpa kunci layar belum dapat memakai pilihan ini.
 - **Backup** tidak memuat penghitung kecuali **Ikutkan ke backup** diaktifkan. Tanpa itu, datanya hilang saat ganti HP atau uninstall.
 
 ## Membuat backup dan memulihkan data
@@ -430,7 +430,7 @@ APK debug: `app/build/outputs/apk/debug/app-debug.apk`. `build.ps1` memakai Java
 - Build APK dan 55 unit test berhasil. Lint selesai dengan 0 error dan 13 warning.
 - 30 pengujian Android berhasil di emulator: penyimpanan lokal, migrasi 1 → 2 → 3 → 4 → 5, penghitung hari bebas beserta backup-nya, pengingat/snooze, edit/arsip, koreksi XP, jadwal hari, nama profil, catatan, urutan, serta backup/restore dan penolakan backup tidak valid.
 - Uji antarmuka mencakup membuat, mencatat, menyelesaikan, membatalkan, mengedit, dan mengarsipkan habit melalui layar baru, menyimpan catatan, pilihan ringkasan mingguan/bulanan, edit nama, ekspor file backup, pembatalan restore, dan pemulihan beserta catatan. Pemilih dokumen menerima URI file cache pengujian; tidak menyentuh penyimpanan dokumen pengguna.
-- Kunci penghitung diuji manual di emulator Android 17 dengan PIN: terkunci saat dibuka, terbuka dengan PIN, terkunci lagi setelah aplikasi ditinggalkan, dan tangkapan layar kosong. Sidik jari serta Android 8–10, yang memakai layar kunci bawaan lama, belum diuji.
+- Kunci penghitung diuji manual di emulator Android 17 dengan PIN dan sidik jari simulasi: terkunci saat dibuka, terbuka dengan keduanya, menolak jari yang tidak terdaftar, terkunci lagi setelah aplikasi ditinggalkan, dan tangkapan layar kosong. Jalur kode untuk Android 8–10, yang memakai layar kunci bawaan lama, sudah dicoba di emulator yang sama dengan mengaktifkannya sementara, tetapi belum di Android 8–10 atau sensor HP sungguhan.
 - Pengujian menggunakan database sementara atau habit sementara yang dibersihkan setelah pengujian; tidak membuat data contoh permanen.
 - Screenshot halaman sambutan: [welcome.png](docs/screenshots/welcome.png).
 - Screenshot tampilan awal kosong: [today-empty.png](docs/screenshots/today-empty.png).

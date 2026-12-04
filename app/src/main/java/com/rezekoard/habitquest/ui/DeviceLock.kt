@@ -2,11 +2,15 @@ package com.rezekoard.habitquest.ui
 
 import android.app.Activity
 import android.app.KeyguardManager
+import android.app.admin.DevicePolicyManager
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.hardware.biometrics.BiometricManager.Authenticators
 import android.hardware.biometrics.BiometricPrompt
 import android.os.Build
 import android.os.CancellationSignal
+import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -17,6 +21,14 @@ import androidx.compose.ui.platform.LocalContext
 
 /** True when the phone itself has a PIN, pattern, password, or biometric lock to ask for. */
 internal fun Context.hasDeviceLock(): Boolean = getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
+
+/** Opens the phone's own page for its PIN and fingerprint: the first-time choice when it has no lock yet, otherwise the security settings. */
+internal fun Context.openDeviceLockSettings() {
+    val pages = listOfNotNull(DevicePolicyManager.ACTION_SET_NEW_PASSWORD.takeUnless { hasDeviceLock() }, Settings.ACTION_SECURITY_SETTINGS, Settings.ACTION_SETTINGS)
+    for (page in pages) {
+        try { return startActivity(Intent(page)) } catch (_: ActivityNotFoundException) { } // Some phones leave a page out.
+    }
+}
 
 /** Returns a function that asks for the phone's own lock. The app never sees or stores the PIN or fingerprint. */
 @Composable
