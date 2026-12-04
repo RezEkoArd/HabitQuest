@@ -7,10 +7,13 @@ import android.net.Uri
 import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.rezekoard.habitquest.data.FreeDayRepository
 import com.rezekoard.habitquest.data.HabitDatabase
 import com.rezekoard.habitquest.data.HabitRepository
 import com.rezekoard.habitquest.domain.DailyHabitProgress
+import com.rezekoard.habitquest.domain.FreeDayCounter
 import com.rezekoard.habitquest.domain.Habit
+import com.rezekoard.habitquest.domain.Relapse
 import com.rezekoard.habitquest.domain.HabitPlan
 import com.rezekoard.habitquest.domain.HabitNote
 import com.rezekoard.habitquest.data.BackupCodec
@@ -38,6 +41,8 @@ data class HabitUiState(
     val isLoading: Boolean = false,
     val storageError: String? = null,
     val notes: List<HabitNote> = emptyList(),
+    val counter: FreeDayCounter? = null,
+    val relapses: List<Relapse> = emptyList(),
 ) {
     val level: Int get() = xp / 100 + 1
     val completedCount: Int get() = habits.count { it.isComplete }
@@ -61,6 +66,7 @@ private fun InputStream.readBytesUpTo(limit: Int): ByteArray {
 
 class HabitViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = HabitRepository(HabitDatabase.getInstance(application))
+    val freeDays = FreeDayRepository(HabitDatabase.getInstance(application))
     private val reminders = HabitReminderManager(application)
     private val dates = MutableStateFlow(LocalDate.now())
     private val mutableState = MutableStateFlow(HabitUiState(isLoading = true))
@@ -87,7 +93,7 @@ class HabitViewModel(application: Application) : AndroidViewModel(application) {
         mutableState.value = HabitUiState(isLoading = true)
         observation = viewModelScope.launch {
             try {
-                repository.observe().combine(dates) { stored, today ->
+                combine(repository.observe(), freeDays.observe(), dates) { stored, counted, today ->
                     val current = stored.progress.filter { it.date == today.toEpochDay() }.associateBy { it.habitId }
                     val plans = stored.plans.groupBy { it.habitId }
                     HabitUiState(
@@ -102,6 +108,7 @@ class HabitViewModel(application: Application) : AndroidViewModel(application) {
                         history = stored.progress.map { DailyHabitProgress(it.habitId, LocalDate.ofEpochDay(it.date), it.target, it.amount) },
                         xp = stored.progress.sumOf { it.xpEarned },
                         notes = stored.notes.map { HabitNote(it.habitId, LocalDate.ofEpochDay(it.date), it.body) },
+                        counter = counted?.counter, relapses = counted?.relapses.orEmpty(),
                     )
                 }.collect { mutableState.value = it }
             } catch (error: CancellationException) {
@@ -148,7 +155,9 @@ class HabitViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun reorderHabits(activeIds: List<Long>) = repository.reorderHabits(activeIds)
 
     suspend fun exportBackup(uri: Uri) = withContext(Dispatchers.IO) {
-        val bytes = BackupCodec.encode(repository.snapshot()).toByteArray(Charsets.UTF_8)
+        // A backup file is readable by anyone, so the private counter is included only when asked for.
+        val data = repository.snapshot().copy(freeDays = freeDays.snapshot()?.takeIf { it.counter.inBackup })
+        val bytes = BackupCodec.encode(data).toByteArray(Charsets.UTF_8)
         checkNotNull(getApplication<Application>().contentResolver.openOutputStream(uri, "wt")).use { it.write(bytes) }
     }
     suspend fun prepareRestore(uri: Uri): BackupSummary = withContext(Dispatchers.IO) {

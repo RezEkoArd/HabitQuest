@@ -17,14 +17,14 @@
 </sc-for>
 </nav>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"aktif":{"editor":"enum","default":"today","options":["today","progress","profile"]},"gelap":{"editor":"boolean","default":false},"$preview":{"width":390,"height":80}}'>
+<script type="text/x-dc" data-dc-script data-props='{"aktif":{"editor":"enum","default":"today","options":["today","progress","profile"]},"gelap":{"editor":"boolean","default":false},"alur":{"editor":null,"default":"utama"},"$preview":{"width":390,"height":80}}'>
 class Component extends DCLogic {
   renderVals() {
-    const on = this.props.aktif ?? 'today', d = this.props.gelap === true;
+    const on = this.props.aktif ?? 'today', d = this.props.gelap === true, pmo = this.props.alur === 'pmo';
     const c = d ? { on: '#8FDBA8', off: '#A3B5A6', tint: '#1F3A2A' } : { on: '#1F6B45', off: '#55675A', tint: '#E0F0E0' };
     return {
       bg: d ? '#16241B' : '#FFFFFF', line: d ? '#2A3D30' : '#DFE8DA',
-      tabs: [['today', 'Hari Ini', 'home', 'BaruHariIni.dc.html'], ['progress', 'Progres', 'chart', 'BaruProgres.dc.html'], ['profile', 'Profil', 'user', 'BaruProfil.dc.html']].map(([id, label, icon, href]) => ({ label, icon, href, fg: id === on ? c.on : c.off, bg: id === on ? c.tint : 'transparent' }))
+      tabs: [['today', 'Hari Ini', 'home', pmo ? 'PmoHariIni.dc.html' : 'BaruHariIni.dc.html'], ['progress', 'Progres', 'chart', 'BaruProgres.dc.html'], ['profile', 'Profil', 'user', pmo ? 'PmoProfil.dc.html' : 'BaruProfil.dc.html']].map(([id, label, icon, href]) => ({ label, icon, href, fg: id === on ? c.on : c.off, bg: id === on ? c.tint : 'transparent' }))
     };
   }
 }

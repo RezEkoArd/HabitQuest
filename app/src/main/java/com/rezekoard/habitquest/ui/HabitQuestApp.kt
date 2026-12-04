@@ -27,14 +27,20 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.rezekoard.habitquest.R
+import com.rezekoard.habitquest.data.FreeDayRepository
 import com.rezekoard.habitquest.domain.Habit
 import com.rezekoard.habitquest.domain.Milestone
 import com.rezekoard.habitquest.domain.Milestones
+import com.rezekoard.habitquest.domain.RelapseTrigger
 import com.rezekoard.habitquest.domain.achievementsFor
+import com.rezekoard.habitquest.domain.freeStretches
+import com.rezekoard.habitquest.domain.relapsePattern
 import com.rezekoard.habitquest.domain.summarizeProfile
 import com.rezekoard.habitquest.notifications.AndroidReminderNotifications
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -43,7 +49,13 @@ private enum class Destination(val label: String) {
 }
 
 /** Pages that cover the tabs. They stack, so closing one returns to whatever opened it. */
-private enum class Page { CREATE, EDIT, DETAIL, MANAGE, SETTINGS, FIRST_HABIT }
+private enum class Page { CREATE, EDIT, DETAIL, MANAGE, SETTINGS, FIRST_HABIT, COUNTER_SETUP, COUNTER, RELAPSE_SAVED, COUNTER_HISTORY, COUNTER_PRIVACY }
+
+/** Pages behind the counter's lock. */
+private val CounterPages = listOf(Page.COUNTER, Page.RELAPSE_SAVED, Page.COUNTER_HISTORY, Page.COUNTER_PRIVACY)
+
+/** Examples first, then the habit offered for each trigger. */
+private fun templateAt(index: Int): HabitTemplate? = HabitTemplates.getOrNull(index) ?: RelapseTrigger.entries.getOrNull(index - HabitTemplates.size)?.let { Replacements[it]?.habit }
 
 @Composable
 fun HabitQuestApp(
@@ -65,6 +77,7 @@ fun HabitQuestApp(
     theme: ThemeMode = ThemeMode.SYSTEM,
     onTheme: (ThemeMode) -> Unit = {},
     justWelcomed: Boolean = false,
+    freeDays: FreeDayRepository? = null,
 ) {
     var destinationName by rememberSaveable { mutableStateOf(Destination.TODAY.name) }
     val destination = Destination.valueOf(destinationName)
@@ -76,7 +89,25 @@ fun HabitQuestApp(
     var editHabitId by rememberSaveable { mutableStateOf<Long?>(null) }
     val editHabit = state.habits.find { it.id == editHabitId }
     val detailHabit = state.habits.find { it.id == detailHabitId }
-    val page = stack.lastOrNull()?.let(Page::valueOf)?.takeUnless { (it == Page.EDIT && editHabit == null) || (it == Page.DETAIL && detailHabit == null) }
+    // The private counter. Unlocking lasts until its pages are closed or the app leaves the screen, and is never saved.
+    val counter = state.counter
+    var unlocked by remember { mutableStateOf(false) }
+    var savedRelapseId by rememberSaveable { mutableLongStateOf(0) }
+    val savedRelapse = state.relapses.find { it.id == savedRelapseId }
+    var showAdd by rememberSaveable { mutableStateOf(false) }
+    var showRelapse by rememberSaveable { mutableStateOf(false) }
+    var relapseId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showAlias by rememberSaveable { mutableStateOf(false) }
+    var showDeleteCounter by rememberSaveable { mutableStateOf(false) }
+    val page = stack.lastOrNull { name ->
+        when (Page.valueOf(name)) {
+            Page.EDIT -> editHabit != null
+            Page.DETAIL -> detailHabit != null
+            Page.COUNTER, Page.COUNTER_HISTORY, Page.COUNTER_PRIVACY -> counter != null
+            Page.RELAPSE_SAVED -> counter != null && savedRelapse != null
+            else -> true
+        }
+    }?.let(Page::valueOf)
     // Bottom panels.
     var progressHabitId by rememberSaveable { mutableStateOf<Long?>(null) }
     var reminderHabitId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -99,12 +130,19 @@ fun HabitQuestApp(
         stack = stack - closing.name
         pageStates.removeState(closing.name)
     }
+    fun closeCounter() {
+        CounterPages.forEach(::close)
+        showRelapse = false; showAlias = false; showDeleteCounter = false
+        pageStates.removeState("relapse")
+        // Nothing about the counter may stay on screen after its pages close.
+        snackbar.currentSnackbarData?.dismiss()
+    }
     fun openDetail(habit: Habit, day: LocalDate) { detailHabitId = habit.id; detailDay = day.toEpochDay(); open(Page.DETAIL) }
     fun openForm(template: Int = -1) { templateIndex = template; open(Page.CREATE) }
     /** Someone without any habit yet starts from the examples. */
     fun startPlanting() = if (state.habits.isEmpty()) open(Page.FIRST_HABIT) else openForm()
 
-    /** Saves once at a time, then reports the result. [undo] adds "Batalkan" to a successful result. */
+    /** Saves once at a time, then reports the result. An empty message reports nothing, for pages that show the result themselves. [undo] adds "Batalkan" to a successful result. */
     fun mutate(failure: String = "Perubahan belum tersimpan. Silakan coba lagi.", undo: (suspend () -> String)? = null, onFailure: () -> Unit = {}, block: suspend () -> String) {
         if (saving) { onFailure(); return }
         saving = true
@@ -116,6 +154,7 @@ fun HabitQuestApp(
             // Show the newest result at once so "Batalkan" always refers to the last change.
             snackbar.currentSnackbarData?.dismiss()
             if (message == null) { onFailure(); snackbar.showSnackbar(failure) }
+            else if (message.isEmpty()) Unit
             else if (undo == null) snackbar.showSnackbar(message)
             else if (snackbar.showSnackbar(message, actionLabel = "Batalkan", duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) mutate(block = undo)
         }
@@ -132,6 +171,13 @@ fun HabitQuestApp(
         if (uri != null) mutate("Backup belum tersimpan. Silakan coba lagi.") { onExportBackup(uri); "Backup berhasil disimpan." }
     }
     val context = LocalContext.current
+    var hasDeviceLock by remember { mutableStateOf(context.hasDeviceLock()) }
+    val counterLocked = counter?.locked == true && hasDeviceLock && !unlocked
+    val onCounterPage = page in CounterPages
+    val unlock = rememberDeviceUnlock("Buka kunci ${counter?.alias.orEmpty()}") { unlocked = true }
+    val insideCounter = stack.any { Page.valueOf(it) in CounterPages }
+    LaunchedEffect(insideCounter) { if (!insideCounter) unlocked = false }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { unlocked = false }
     val preview = LocalInspectionMode.current
     val notificationAccess = remember(context, preview) { if (preview) null else AndroidReminderNotifications(context.applicationContext) }
     var notificationsAllowed by remember { mutableStateOf(preview || notificationAccess?.enabled() == true) }
@@ -156,6 +202,7 @@ fun HabitQuestApp(
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        hasDeviceLock = context.hasDeviceLock()
         if (!preview) {
             notificationsAllowed = notificationAccess?.enabled() == true
             scope.launch { onSyncReminders() }
@@ -167,6 +214,7 @@ fun HabitQuestApp(
             selectedDay = null
             // Forms and notes may hold unsaved text, so they stay open underneath.
             listOf(Page.DETAIL, Page.MANAGE, Page.SETTINGS).forEach(::close)
+            closeCounter()
             correctHabitId = null
             reminderHabitId = null
             progressHabitId = state.habits.find { it.id == requestedHabitId && !it.isComplete && !it.isArchived && it.isScheduledOn(state.date) }?.id
@@ -233,7 +281,7 @@ fun HabitQuestApp(
             if (milestone != null) CelebrationScreen(milestone, state.xp, badges, finishCelebration)
             else pageStates.SaveableStateProvider(page?.name ?: destination.name) {
                 when (page) {
-                    Page.CREATE -> CreateHabitScreen(HabitTemplates.getOrNull(templateIndex), saving, onClose = { close(Page.CREATE) }) { name, category, target, unit, time, weekdays ->
+                    Page.CREATE -> CreateHabitScreen(templateAt(templateIndex), saving, onClose = { close(Page.CREATE) }) { name, category, target, unit, time, weekdays ->
                         mutate("Habit belum tersimpan. Silakan coba lagi.") {
                             onAddHabit(name, category, target, unit, time, weekdays)
                             close(Page.CREATE)
@@ -275,6 +323,50 @@ fun HabitQuestApp(
                         onRestore = { if (!saving) onRequestRestore() },
                     )
                     Page.FIRST_HABIT -> FirstHabitScreen(state.userName, onBack = { close(Page.FIRST_HABIT) }, onPick = { openForm(it) }, onBlank = { openForm() })
+                    Page.COUNTER_SETUP -> FreeDaysSetupScreen(hasDeviceLock, saving, onClose = { close(Page.COUNTER_SETUP) }) { alias, startedAt, locked, onToday ->
+                        mutate("Penghitung belum tersimpan. Silakan coba lagi.") {
+                            freeDays?.start(alias, startedAt ?: Instant.now(), locked, onToday)
+                            close(Page.COUNTER_SETUP)
+                            unlocked = true
+                            open(Page.COUNTER)
+                            "Penghitung dimulai."
+                        }
+                    }
+                    Page.COUNTER, Page.RELAPSE_SAVED, Page.COUNTER_HISTORY, Page.COUNTER_PRIVACY -> if (counter != null) {
+                        if (counter.locked && hasDeviceLock) SecureContent()
+                        if (counterLocked) LockedCounterScreen(onBack = ::closeCounter, onUnlock = unlock)
+                        else when (page) {
+                            Page.COUNTER_HISTORY -> FreeDaysHistoryScreen(counter, state.relapses, onBack = { close(Page.COUNTER_HISTORY) }, onEdit = { relapseId = it.id; showRelapse = true })
+                            Page.COUNTER_PRIVACY -> FreeDaysPrivacyScreen(
+                                counter, hasDeviceLock, saving, onBack = { close(Page.COUNTER_PRIVACY) }, onAlias = { showAlias = true },
+                                onChange = { next ->
+                                    // Turning the lock on must not shut the page that is being used.
+                                    unlocked = true
+                                    scope.launch {
+                                        try { freeDays?.update { next } }
+                                        catch (error: CancellationException) { throw error }
+                                        catch (_: Exception) { snackbar.showSnackbar("Pengaturan belum tersimpan. Silakan coba lagi.") }
+                                    }
+                                },
+                                onDelete = { showDeleteCounter = true },
+                            )
+                            Page.RELAPSE_SAVED -> if (savedRelapse != null) {
+                                val trigger = relapsePattern(state.relapses, ZoneId.systemDefault())?.mainTrigger
+                                    ?.takeIf { trigger -> Replacements[trigger]?.let { offer -> state.activeHabits.none { it.name == offer.habit.name } } == true }
+                                RelapseSavedScreen(
+                                    freeStretches(counter.startedAt, state.relapses).find { it.endedBy.id == savedRelapse.id }?.days ?: 0,
+                                    summaryOf(counter, state.relapses, rememberNow()), trigger, saving,
+                                    onPlant = { trigger?.let { openForm(HabitTemplates.size + it.ordinal) } },
+                                    onContinue = { close(Page.RELAPSE_SAVED) },
+                                    onUndo = { mutate("Catatan belum dibatalkan. Silakan coba lagi.") { freeDays?.deleteRelapse(savedRelapse.id); close(Page.RELAPSE_SAVED); "Catatan dibatalkan. Hitungan sebelumnya berlanjut." } },
+                                )
+                            }
+                            else -> FreeDaysScreen(
+                                counter, state.relapses, onBack = ::closeCounter, onPrivacy = { open(Page.COUNTER_PRIVACY) },
+                                onRelapse = { relapseId = null; showRelapse = true }, onHistory = { open(Page.COUNTER_HISTORY) },
+                            )
+                        }
+                    }
                     null -> when (destination) {
                         Destination.TODAY -> TodayScreen(
                             state = state, day = shownDay,
@@ -284,13 +376,15 @@ fun HabitQuestApp(
                             onLog = { if (shownDay == state.date) progressHabitId = it.id else { correctHabitId = it.id; correctDate = shownDay.toString() } },
                             onOpen = { openDetail(it, shownDay) },
                             onCreate = ::startPlanting,
+                            onAdd = { if (counter == null) showAdd = true else startPlanting() },
                             onManage = { open(Page.MANAGE) },
                             onProfile = { destinationName = Destination.PROFILE.name },
+                            onCounter = { open(Page.COUNTER) },
                             notificationsAllowed = notificationsAllowed,
                             onRequestNotifications = { requestNotificationAccess() },
                         )
                         Destination.PROGRESS -> ProgressScreen(state, onOpen = ::openDetail, onCreate = ::startPlanting)
-                        Destination.PROFILE -> ProfileScreen(state, onSettings = { open(Page.SETTINGS) }, onManageHabits = { open(Page.MANAGE) })
+                        Destination.PROFILE -> ProfileScreen(state, onSettings = { open(Page.SETTINGS) }, onManageHabits = { open(Page.MANAGE) }, onCounter = { open(Page.COUNTER) })
                     }
                 }
             }
@@ -344,6 +438,42 @@ fun HabitQuestApp(
         mutate("Nama belum tersimpan. Silakan coba lagi.") { onEditName(name); showName = false; "Nama panggilan diperbarui." }
     }
     if (showTheme) ThemeSheet(theme, onDismiss = { showTheme = false }) { onTheme(it); showTheme = false }
+    if (showAdd) AddChoiceSheet(onDismiss = { showAdd = false }, onHabit = { showAdd = false; startPlanting() }, onCounter = { showAdd = false; open(Page.COUNTER_SETUP) })
+    // Panels of the counter follow its lock. Their unsaved text is kept and comes back after unlocking.
+    if (counter != null && onCounterPage && !counterLocked) {
+        if (showRelapse) pageStates.SaveableStateProvider("relapse") {
+            val closeSheet = { showRelapse = false; pageStates.removeState("relapse") }
+            val existing = state.relapses.find { it.id == relapseId }
+            if (relapseId == null || existing != null) RelapseSheet(counter, state.relapses, existing, saving, onDismiss = closeSheet, onSave = { at, triggers, note ->
+                val time = at ?: Instant.now()
+                val failure = "Catatan belum tersimpan. Silakan coba lagi."
+                if (existing != null) mutate(failure) { freeDays?.saveRelapse(existing.id, time, triggers, note); closeSheet(); "Catatan diperbarui." }
+                else {
+                    var added = 0L
+                    // The newest relapse gets its own page with an undo; an older one only corrects the history.
+                    val newest = state.relapses.none { it.at > time }
+                    mutate(failure, undo = if (newest) null else { { freeDays?.deleteRelapse(added); "Catatan dibatalkan." } }) {
+                        added = freeDays?.saveRelapse(null, time, triggers, note) ?: 0
+                        closeSheet()
+                        if (newest) { savedRelapseId = added; open(Page.RELAPSE_SAVED) }
+                        if (newest) "" else "Catatan ditambahkan."
+                    }
+                }
+            }, onDelete = {
+                if (existing != null) mutate("Catatan belum terhapus. Silakan coba lagi.", undo = { freeDays?.saveRelapse(null, existing.at, existing.triggers, existing.note); "Catatan dikembalikan." }) {
+                    freeDays?.deleteRelapse(existing.id)
+                    closeSheet()
+                    "Catatan dihapus."
+                }
+            })
+        }
+        if (showAlias) AliasSheet(counter.alias, saving, onDismiss = { showAlias = false }) { alias ->
+            mutate("Nama belum tersimpan. Silakan coba lagi.") { freeDays?.update { it.copy(alias = alias) }; showAlias = false; "Nama di aplikasi diperbarui." }
+        }
+        if (showDeleteCounter) DeleteCounterSheet(saving, onDismiss = { showDeleteCounter = false }) {
+            mutate("Data belum terhapus. Silakan coba lagi.") { freeDays?.deleteAll(); showDeleteCounter = false; closeCounter(); "Data penghitung dihapus." }
+        }
+    }
 }
 
 @Preview(showBackground = true, widthDp = 393, heightDp = 852)

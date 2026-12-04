@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tambah, pilih jenis</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; justify-content: flex-end; background: #5F7166; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<section role="dialog" aria-label="Tambah" style="padding: 12px 20px 24px; border-radius: 32px 32px 0 0; background: #FFFFFF; display: flex; flex-direction: column; gap: 16px">
+<span style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #C5D2C3"></span>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">Mau menambah apa?</h1><a href="PmoHariIni.dc.html" aria-label="Tutup" style="width: 44px; height: 44px; border-radius: 16px; background: #F3F7EF; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="close" color="#17301F" size="22" weight="2.2" hint-size="22px,22px"></dc-import></a></div>
+<a href="BaruBuat.dc.html" style="min-height: 100px; padding: 16px; border: 2px solid #DFE8DA; border-radius: 22px; color: #17301F; display: flex; align-items: center; gap: 14px; text-decoration: none"><span style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 18px; background: #E0F0E0; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="sprout" color="#1F6B45" size="30" weight="2" hint-size="30px,30px"></dc-import></span><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 17px; line-height: 22px; font-weight: 800">Habit baru</span><span style="font-size: 14px; line-height: 20px; color: #55675A">Yang ingin kamu kerjakan, misalnya baca 15 halaman.</span></span></a>
+<a href="PmoAtur.dc.html" style="min-height: 100px; padding: 16px; border: 2px solid #DFE8DA; border-radius: 22px; color: #17301F; display: flex; align-items: center; gap: 14px; text-decoration: none"><span style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 18px; background: #FDF0CF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#6B4700" stroke-width="2" stroke-linejoin="round"><path d="M12,3L20,6V12C20,17 16.5,20 12,21.5C7.5,20 4,17 4,12V6Z"></path></svg></span><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 17px; line-height: 22px; font-weight: 800">Hitung hari bebas</span><span style="font-size: 14px; line-height: 20px; color: #55675A">Yang ingin kamu hentikan. Untuk PMO, lengkap dengan catatan relapse.</span></span></a>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

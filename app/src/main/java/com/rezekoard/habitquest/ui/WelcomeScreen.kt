@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.rezekoard.habitquest.R
 import com.rezekoard.habitquest.domain.PlantStage
 import com.rezekoard.habitquest.domain.weekdayLabel
+import java.time.LocalTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -82,7 +83,7 @@ fun WelcomeScreen(onContinue: suspend (String) -> Unit, onRestore: () -> Unit = 
 }
 
 /** Starting point for a first habit. Nothing is created until the form is saved. */
-internal data class HabitTemplate(val name: String, val category: String, val target: Int, val unit: String, val weekdays: Int)
+internal data class HabitTemplate(val name: String, val category: String, val target: Int, val unit: String, val weekdays: Int, val reminder: LocalTime? = null)
 
 internal val HabitTemplates = listOf(
     HabitTemplate("Workout pagi", "Olahraga", 30, "menit", 0b0010101),

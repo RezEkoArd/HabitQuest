@@ -28,16 +28,17 @@
 <button type="button" style="min-height: 88px; padding: 14px; border: 1px solid #DFE8DA; border-radius: 20px; background: #FFFFFF; color: #17301F; display: flex; align-items: center; gap: 14px; text-align: left; font: 500 14px/20px 'Plus Jakarta Sans', sans-serif"><span style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 28px; background: {{ b.bg }}; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="{{ b.icon }}" color="{{ b.col }}" size="28" weight="2" hint-size="28px,28px"></dc-import></span><span style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 16px; line-height: 21px; font-weight: 700">{{ b.t }}</span><sc-if value="{{ b.locked }}" hint-placeholder-val="{{ false }}"><span style="height: 8px; border-radius: 4px; background: #DFE8DA"><span style="display: block; width: 46.6%; height: 8px; border-radius: 4px; background: #1F6B45"></span></span></sc-if><span style="color: #55675A">{{ b.s }}</span></span></button>
 </sc-for>
 <a href="BaruKelola.dc.html" style="min-height: 60px; padding: 0 16px; border: 1px solid #DFE8DA; border-radius: 20px; background: #FFFFFF; color: #17301F; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; text-decoration: none"><dc-import name="Ikon" glyph="sprout" color="#1F6B45" size="24" weight="2" hint-size="24px,24px"></dc-import><span style="flex-grow: 1">Kelola habit dan arsip</span><dc-import name="Ikon" glyph="right" color="#55675A" size="20" weight="2" hint-size="20px,20px"></dc-import></a>
+<sc-if value="{{ jaga }}" hint-placeholder-val="{{ false }}"><a href="PmoKunci.dc.html" aria-label="Jaga diri, terkunci" style="min-height: 60px; padding: 0 16px; border: 1px solid #DFE8DA; border-radius: 20px; background: #FFFFFF; color: #17301F; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2" stroke-linejoin="round" style="flex-shrink: 0"><path d="M12,3L20,6V12C20,17 16.5,20 12,21.5C7.5,20 4,17 4,12V6Z"></path></svg><span style="flex-grow: 1">Jaga diri</span><dc-import name="Ikon" glyph="lock" color="#55675A" size="18" weight="2" hint-size="18px,18px"></dc-import><dc-import name="Ikon" glyph="right" color="#55675A" size="20" weight="2" hint-size="20px,20px"></dc-import></a></sc-if>
 <p style="margin: 4px 0 0; text-align: center; font-size: 14px; line-height: 20px; color: #55675A">Melewatkan hari tidak mengurangi XP.</p>
 </main>
-<dc-import name="BaruNav" aktif="profile" hint-size="390px,80px"></dc-import>
+<dc-import name="BaruNav" aktif="profile" alur="{{ alur }}" hint-size="390px,80px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+<script type="text/x-dc" data-dc-script data-props='{"jaga":{"editor":"boolean","default":false},"$preview":{"width":390,"height":1060}}'>
 class Component extends DCLogic {
   renderVals() {
     const b = (t, icon, s, open) => ({ t, icon, s, locked: !open, bg: open ? '#F5B83D' : '#E9EEE7', col: open ? '#3B2500' : '#55675A' });
-    return { badges: [b('Langkah awal', 'sprout', 'Menyelesaikan target pertama', true), b('7 hari konsisten', 'flame', '7 hari terjadwal berturut-turut', true), b('30 hari tumbuh', 'lock', '14 dari 30 hari, Baca buku', false)] };
+    return { jaga: this.props.jaga === true, alur: this.props.jaga === true ? 'pmo' : 'utama', badges: [b('Langkah awal', 'sprout', 'Menyelesaikan target pertama', true), b('7 hari konsisten', 'flame', '7 hari terjadwal berturut-turut', true), b('30 hari tumbuh', 'lock', '14 dari 30 hari, Baca buku', false)] };
   }
 }
 </script>

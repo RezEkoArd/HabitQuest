@@ -1,12 +1,15 @@
 package com.rezekoard.habitquest.data
 
+import com.rezekoard.habitquest.domain.FreeDayCounter
+import com.rezekoard.habitquest.domain.Relapse
+import com.rezekoard.habitquest.domain.RelapseTrigger
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class BackupSummary(val name: String, val habits: Int, val archived: Int, val records: Int)
+data class BackupSummary(val name: String, val habits: Int, val archived: Int, val records: Int, val hasCounter: Boolean = false)
 
 object BackupCodec {
     const val MAX_BYTES = 10 * 1024 * 1024
@@ -17,7 +20,7 @@ object BackupCodec {
 
     fun encode(data: StoredHabitData): String {
         validate(data)
-        val json = JSONObject().put("app", "HabitQuest").put("formatVersion", 2).put("createdAt", Instant.now().toString())
+        val json = JSONObject().put("app", "HabitQuest").put("formatVersion", if (data.freeDays == null) 2 else 3).put("createdAt", Instant.now().toString())
             .put("profileName", checkNotNull(data.profile).displayName)
             .put("habits", JSONArray(data.habits.map { h -> JSONObject().put("id", h.id).put("name", h.name).put("category", h.category)
                 .put("target", h.target).put("unit", h.unit).put("reminderTime", h.reminderTime ?: JSONObject.NULL)
@@ -28,6 +31,8 @@ object BackupCodec {
                 .put("target", p.target).put("amount", p.amount).put("xpEarned", p.xpEarned) }))
             .put("deliveries", JSONArray(data.deliveries.map { JSONObject().put("habitId", it.habitId).put("date", it.date) }))
             .put("notes", JSONArray(data.notes.map { JSONObject().put("habitId", it.habitId).put("date", it.date).put("body", it.body) }))
+        // Backups without the counter keep the older format, so earlier app versions can still read them.
+        data.freeDays?.let { json.put("freeDays", encodeFreeDays(it)) }
         return json.toString(2).also { require(it.toByteArray(Charsets.UTF_8).size <= MAX_BYTES) { "Backup melebihi 10 MB." } }
     }
 
@@ -35,7 +40,7 @@ object BackupCodec {
         require(text.toByteArray(Charsets.UTF_8).size <= MAX_BYTES) { "Backup melebihi 10 MB." }
         val json = JSONObject(text)
         val version = json.getInt("formatVersion")
-        require(json.getString("app") == "HabitQuest" && version in 1..2) { "Format backup tidak didukung." }
+        require(json.getString("app") == "HabitQuest" && version in 1..3) { "Format backup tidak didukung." }
         Instant.parse(json.getString("createdAt"))
         val habits = objects(json.getJSONArray("habits"), 300).map { h ->
             require(h.has("reminderTime"))
@@ -46,10 +51,32 @@ object BackupCodec {
         val progress = objects(json.getJSONArray("progress"), 100_000).map { DailyProgressEntity(it.getLong("habitId"), it.getLong("date"), it.getInt("target"), it.getInt("amount"), it.getInt("xpEarned")) }
         val deliveries = objects(json.getJSONArray("deliveries"), 100_000).map { ReminderDeliveryEntity(it.getLong("habitId"), it.getLong("date")) }
         val notes = if (version >= 2) objects(json.getJSONArray("notes"), 100_000).map { HabitNoteEntity(it.getLong("habitId"), it.getLong("date"), it.getString("body")) } else emptyList()
-        return StoredHabitData(UserProfileEntity(displayName = json.getString("profileName")), habits, progress, plans, deliveries, notes).also(::validate)
+        return StoredHabitData(UserProfileEntity(displayName = json.getString("profileName")), habits, progress, plans, deliveries, notes, if (version >= 3) decodeFreeDays(json.getJSONObject("freeDays")) else null).also(::validate)
+    }
+
+    private fun encodeFreeDays(data: StoredFreeDays) = data.counter.let { c ->
+        JSONObject().put("alias", c.alias).put("startedAt", c.startedAt.toEpochMilli()).put("locked", c.locked).put("onToday", c.onToday).put("hideCount", c.hideCount)
+            .put("relapses", JSONArray(data.relapses.map { r -> JSONObject().put("at", r.at.toEpochMilli()).put("triggers", JSONArray(r.triggers.map { it.name })).put("note", r.note) }))
+    }
+
+    private fun decodeFreeDays(json: JSONObject) = StoredFreeDays(
+        FreeDayCounter(json.getString("alias"), Instant.ofEpochMilli(json.getLong("startedAt")), json.getBoolean("locked"), json.getBoolean("onToday"), json.getBoolean("hideCount"), inBackup = true),
+        objects(json.getJSONArray("relapses"), 20_000).map { r ->
+            val triggers = r.getJSONArray("triggers").let { list -> require(list.length() <= RelapseTrigger.entries.size); List(list.length()) { RelapseTrigger.valueOf(list.getString(it)) } }
+            Relapse(0, Instant.ofEpochMilli(r.getLong("at")), triggers.toSet(), r.getString("note"))
+        },
+    )
+
+    private fun validateFreeDays(data: StoredFreeDays) {
+        val latest = Instant.now().plusSeconds(24 * 60 * 60)
+        require(data.counter.alias.isNotBlank() && data.counter.alias.length <= FreeDayRepository.ALIAS_MAX)
+        require(data.counter.startedAt in Instant.EPOCH..latest) { "Waktu mulai penghitung tidak valid." }
+        require(data.relapses.size <= 20_000)
+        data.relapses.forEach { require(it.at in data.counter.startedAt..latest && it.note.length <= FreeDayRepository.NOTE_MAX) { "Catatan penghitung tidak valid." } }
     }
 
     fun validate(data: StoredHabitData) {
+        data.freeDays?.let(::validateFreeDays)
         val profile = requireNotNull(data.profile) { "Backup tidak memiliki profil." }
         require(profile.id == 1 && profile.displayName.isNotBlank() && profile.displayName.length <= 30)
         require(data.habits.size <= 300 && data.plans.size <= 10_000 && data.progress.size <= 100_000 && data.deliveries.size <= 100_000 && data.notes.size <= 100_000)
@@ -89,5 +116,5 @@ object BackupCodec {
         }
     }
 
-    fun summary(data: StoredHabitData) = BackupSummary(checkNotNull(data.profile).displayName, data.habits.size, data.habits.count { it.archived }, data.progress.size)
+    fun summary(data: StoredHabitData) = BackupSummary(checkNotNull(data.profile).displayName, data.habits.size, data.habits.count { it.archived }, data.progress.size, data.freeDays != null)
 }

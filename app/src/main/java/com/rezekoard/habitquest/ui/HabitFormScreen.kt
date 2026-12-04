@@ -38,7 +38,7 @@ internal fun CreateHabitScreen(template: HabitTemplate?, saving: Boolean, onClos
     var unit by rememberSaveable { mutableStateOf(template?.unit ?: "km") }
     var weekdays by rememberSaveable { mutableIntStateOf(template?.weekdays ?: 127) }
     var reminder by rememberSaveable { mutableStateOf(true) }
-    var time by rememberSaveable { mutableStateOf("07:00") }
+    var time by rememberSaveable { mutableStateOf((template?.reminder ?: LocalTime.of(7, 0)).toString()) }
     val number = target.toIntOrNull()?.takeIf { it in TARGET_RANGE }
     val valid = name.isNotBlank() && unit.isNotBlank() && number != null && weekdays in 1..127
 
@@ -112,7 +112,7 @@ internal fun EditHabitScreen(habit: Habit, saving: Boolean, onClose: () -> Unit,
 
 /** Full-screen form. The save button stays above the keyboard while the fields scroll. */
 @Composable
-private fun FormPage(title: String, onClose: () -> Unit, action: String, saving: Boolean, valid: Boolean, onSave: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+internal fun FormPage(title: String, onClose: () -> Unit, action: String, saving: Boolean, valid: Boolean, onSave: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.widthIn(max = 600.dp).fillMaxSize().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FilledIconButton(
@@ -127,7 +127,7 @@ private fun FormPage(title: String, onClose: () -> Unit, action: String, saving:
 }
 
 @Composable
-private fun FormSection(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun FormSection(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.labelLarge)
         content()
@@ -135,7 +135,7 @@ private fun FormSection(title: String, content: @Composable ColumnScope.() -> Un
 }
 
 @Composable
-private fun FormCard(content: @Composable ColumnScope.() -> Unit) {
+internal fun FormCard(content: @Composable ColumnScope.() -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, Hairline)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(18.dp), content = content)
     }

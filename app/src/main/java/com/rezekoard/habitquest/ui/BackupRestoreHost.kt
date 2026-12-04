@@ -59,9 +59,13 @@ fun BackupRestoreHost(onRead: suspend (Uri) -> BackupSummary, onRestore: suspend
                 SummaryRow("Habit", "${preview.habits}" + if (preview.archived > 0) ", termasuk ${preview.archived} arsip" else "")
                 HorizontalDivider(color = Hairline)
                 SummaryRow("Catatan harian", "${preview.records}")
+                if (preview.hasCounter) {
+                    HorizontalDivider(color = Hairline)
+                    SummaryRow("Penghitung pribadi", "Ikut dipulihkan")
+                }
             }
         }
-        if (replacesData) Text("Semua data di perangkat ini akan diganti.", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error)
+        if (replacesData) Text(if (preview.hasCounter) "Semua data di perangkat ini akan diganti, termasuk penghitung pribadi." else "Semua habit, riwayat, dan catatan di perangkat ini akan diganti.", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error)
         exportNote?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Muted) }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(

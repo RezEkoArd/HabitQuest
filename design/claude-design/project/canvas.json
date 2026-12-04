@@ -248,6 +248,132 @@
       "x": 0,
       "y": 0
     },
+    "PmoPilih.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "pmo",
+      "title": "1. Tambah, pilih jenis",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "PmoAtur.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "page": "pmo",
+      "title": "2. Atur penghitung",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "PmoHariIni.dc.html": {
+      "h": 1040,
+      "is_interactive": true,
+      "page": "pmo",
+      "title": "3. Kartu di Hari Ini",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "PmoKunci.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "pmo",
+      "title": "4. Halaman terkunci",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "PmoUtama.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "page": "pmo",
+      "title": "5. Penghitung hari bebas",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "PmoPenggunaBaru.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "page": "pmo",
+      "title": "5b. Pengguna baru",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "PmoDorongan.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "pmo",
+      "title": "6. Sedang ada dorongan (usulan tambahan)",
+      "w": 390,
+      "x": 0,
+      "y": 1540
+    },
+    "PmoCatat.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "pmo",
+      "title": "7. Catat relapse",
+      "w": 390,
+      "x": 470,
+      "y": 1540
+    },
+    "PmoSetelah.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "pmo",
+      "title": "8. Setelah relapse dicatat",
+      "w": 390,
+      "x": 940,
+      "y": 1540
+    },
+    "PmoMulaiLagi.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "page": "pmo",
+      "title": "9. Hitungan mulai lagi",
+      "w": 390,
+      "x": 1410,
+      "y": 1540
+    },
+    "PmoRiwayat.dc.html": {
+      "h": 1540,
+      "is_interactive": true,
+      "page": "pmo",
+      "title": "10. Riwayat dan pola",
+      "w": 390,
+      "x": 0,
+      "y": 3080
+    },
+    "PmoUbah.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "pmo",
+      "title": "11. Ubah atau hapus catatan",
+      "w": 390,
+      "x": 470,
+      "y": 3080
+    },
+    "PmoPrivasi.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "pmo",
+      "title": "12. Privasi",
+      "w": 390,
+      "x": 940,
+      "y": 3080
+    },
+    "PmoProfil.dc.html": {
+      "h": 1060,
+      "is_interactive": true,
+      "page": "pmo",
+      "title": "13. Jalan masuk dari Profil",
+      "w": 390,
+      "x": 1410,
+      "y": 3080
+    },
     "Tanaman.dc.html": {
       "h": 120,
       "page": "komponen",
@@ -311,6 +437,33 @@
       "w": 240,
       "x": 0,
       "y": 3140
+    },
+    "t6": {
+      "kind": "title1",
+      "maxW": 2740,
+      "page": "pmo",
+      "text": "Mulai dan penghitung",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t7": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "pmo",
+      "text": "Saat ada dorongan atau relapse",
+      "w": 240,
+      "x": 0,
+      "y": 1240
+    },
+    "t8": {
+      "kind": "title1",
+      "maxW": 1330,
+      "page": "pmo",
+      "text": "Riwayat dan privasi",
+      "w": 240,
+      "x": 0,
+      "y": 2780
     }
   },
   "order": [
@@ -343,7 +496,21 @@
     "BaruPengaturan.dc.html",
     "BaruPerayaan.dc.html",
     "BaruGelap.dc.html",
-    "BaruPanel.dc.html"
+    "BaruPanel.dc.html",
+    "PmoPilih.dc.html",
+    "PmoAtur.dc.html",
+    "PmoHariIni.dc.html",
+    "PmoKunci.dc.html",
+    "PmoUtama.dc.html",
+    "PmoPenggunaBaru.dc.html",
+    "PmoDorongan.dc.html",
+    "PmoCatat.dc.html",
+    "PmoSetelah.dc.html",
+    "PmoMulaiLagi.dc.html",
+    "PmoRiwayat.dc.html",
+    "PmoUbah.dc.html",
+    "PmoPrivasi.dc.html",
+    "PmoProfil.dc.html"
   ],
   "pages": [
     {
@@ -353,6 +520,10 @@
     {
       "id": "baru",
       "name": "Rekomendasi redesign"
+    },
+    {
+      "id": "pmo",
+      "name": "Hitung relapse (PMO)"
     },
     {
       "id": "komponen",

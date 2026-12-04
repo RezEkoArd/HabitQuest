@@ -95,11 +95,18 @@ interface HabitDao {
     @Query("DELETE FROM reminder_snoozes") suspend fun deleteSnoozes()
 }
 
-@Database(entities = [UserProfileEntity::class, HabitEntity::class, DailyProgressEntity::class, ReminderDeliveryEntity::class, HabitPlanEntity::class, HabitNoteEntity::class, ReminderSnoozeEntity::class], version = 4, exportSchema = true)
+@Database(entities = [UserProfileEntity::class, HabitEntity::class, DailyProgressEntity::class, ReminderDeliveryEntity::class, HabitPlanEntity::class, HabitNoteEntity::class, ReminderSnoozeEntity::class, FreeDayCounterEntity::class, RelapseEntity::class], version = 5, exportSchema = true)
 abstract class HabitDatabase : RoomDatabase() {
     abstract fun habitDao(): HabitDao
+    abstract fun freeDayDao(): FreeDayDao
 
     companion object {
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS free_day_counter (id INTEGER NOT NULL, alias TEXT NOT NULL, startedAt INTEGER NOT NULL, locked INTEGER NOT NULL, onToday INTEGER NOT NULL, hideCount INTEGER NOT NULL, inBackup INTEGER NOT NULL, PRIMARY KEY(id))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS relapses (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, at INTEGER NOT NULL, triggers TEXT NOT NULL, note TEXT NOT NULL)")
+            }
+        }
         val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE habits ADD COLUMN sortOrder INTEGER NOT NULL DEFAULT 0")
@@ -123,7 +130,7 @@ abstract class HabitDatabase : RoomDatabase() {
         @Volatile private var instance: HabitDatabase? = null
         fun getInstance(context: Context): HabitDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, HabitDatabase::class.java, "habitquest.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build().also { instance = it }
         }
     }
 }

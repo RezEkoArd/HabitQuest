@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Riwayat dan pola</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<main style="width: 390px; height: 1540px; box-sizing: border-box; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px; background: #F3F7EF; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<header style="display: flex; align-items: center; gap: 8px"><a href="PmoUtama.dc.html" aria-label="Kembali" style="width: 44px; height: 44px; display: flex; align-items: center"><dc-import name="Ikon" glyph="left" color="#17301F" size="26" weight="2.2" hint-size="26px,26px"></dc-import></a><h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">Riwayat dan pola</h1></header>
+<section style="padding: 20px; border-radius: 24px; background: #123D29; color: #F1F7EC; display: flex; flex-direction: column; gap: 18px">
+<div><h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">Jaraknya makin panjang</h2><p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #C4D8C6">Hari bebas sebelum setiap relapse</p></div>
+<div style="height: 180px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="4"><div style="display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px"><span style="font-size: 20px; line-height: 26px; font-weight: 800">{{ b.v }}</span><div style="width: 100%; height: {{ b.h }}; box-sizing: border-box; border: {{ b.bd }}; border-radius: 12px; background: {{ b.bg }}"></div><span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #C4D8C6; white-space: nowrap">{{ b.t }}</span></div></sc-for>
+</div>
+</section>
+<section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="padding: 16px; border: 1px solid #DFE8DA; border-radius: 20px; background: #FFFFFF"><p style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 800">10 hari</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #55675A">Rata-rata jarak</p></div>
+<div style="padding: 16px; border: 1px solid #DFE8DA; border-radius: 20px; background: #FFFFFF"><p style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 800">1 kali</p><p style="margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #55675A">Bulan ini, Oktober 2 kali</p></div>
+</section>
+<section style="padding: 18px 16px; border: 1px solid #DFE8DA; border-radius: 24px; background: #FFFFFF; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between"><button type="button" aria-label="Bulan sebelumnya" style="width: 44px; height: 44px; padding: 10px; border: 0; background: transparent"><dc-import name="Ikon" glyph="left" color="#17301F" size="24" weight="2.2" hint-size="24px,24px"></dc-import></button><h2 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 800">November 2026</h2><button type="button" aria-label="Bulan berikutnya" disabled style="width: 44px; height: 44px; padding: 10px; border: 0; background: transparent"><dc-import name="Ikon" glyph="right" color="#A9B7AB" size="24" weight="2.2" hint-size="24px,24px"></dc-import></button></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 12px; line-height: 16px; font-weight: 600; color: #55675A"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px"><sc-for list="{{ days }}" as="d" hint-placeholder-count="42"><div aria-label="{{ d.aria }}" style="height: 42px; box-sizing: border-box; border: {{ d.bd }}; border-radius: 13px; background: {{ d.bg }}; color: {{ d.fg }}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">{{ d.t }}</div></sc-for></div>
+<div style="display: flex; gap: 18px; font-size: 13px; line-height: 18px; color: #55675A"><span style="display: flex; align-items: center; gap: 6px"><i style="width: 14px; height: 14px; border-radius: 5px; background: #CFE8CB"></i><span>Bebas</span></span><span style="display: flex; align-items: center; gap: 6px"><i style="width: 10px; height: 10px; border: 2px dashed #6B4700; border-radius: 5px; background: #FDF0CF"></i><span>Relapse</span></span></div>
+</section>
+<section style="padding: 18px; border: 1px solid #DFE8DA; border-radius: 24px; background: #FFFFFF; display: flex; flex-direction: column; gap: 12px">
+<div><h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 800">Semuanya setelah pukul 22.00</h2><p style="margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #55675A">Pemicu yang kamu catat dari 3 relapse</p></div>
+<sc-for list="{{ triggers }}" as="t" hint-placeholder-count="4"><div style="display: grid; grid-template-columns: 104px minmax(0, 1fr) 20px; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; font-weight: 600"><span>{{ t.t }}</span><span style="height: 14px; border-radius: 7px; background: #EDF2EA"><span style="display: block; width: {{ t.p }}; height: 14px; border-radius: 7px; background: #1F6B45"></span></span><span style="text-align: right; font-weight: 800">{{ t.n }}</span></div></sc-for>
+</section>
+<h2 style="margin: 8px 0 0; font-size: 18px; line-height: 24px; font-weight: 800">Catatan relapse</h2>
+<section style="padding: 0 16px; border: 1px solid #DFE8DA; border-radius: 24px; background: #FFFFFF; display: flex; flex-direction: column">
+<sc-for list="{{ entries }}" as="e" hint-placeholder-count="3"><a href="PmoUbah.dc.html" style="min-height: 78px; border-bottom: 1px solid {{ e.line }}; color: #17301F; display: flex; align-items: center; gap: 12px; text-decoration: none"><span style="flex: 1 1 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; line-height: 21px; font-weight: 700">{{ e.t }}</span><span style="font-size: 13px; line-height: 18px; color: #55675A">{{ e.s }}</span></span><span style="font-size: 14px; font-weight: 700; white-space: nowrap">{{ e.d }}</span><dc-import name="Ikon" glyph="right" color="#55675A" size="20" weight="2" hint-size="20px,20px"></dc-import></a></sc-for>
+</section>
+<p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #55675A">Kalau ini terasa berat atau mengganggu harimu, bicara dengan psikolog bisa membantu.</p>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1540}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const bar = (v, t, now) => ({ v, t, h: Math.round(v / 16 * 124) + 'px', bg: now ? 'transparent' : '#A5D678', bd: now ? '2px dashed #F5B83D' : '0 solid transparent' });
+    const days = [];
+    for (let i = 0; i < 6; i++) days.push({ t: '', aria: 'Kosong', bd: '0 solid transparent', bg: 'transparent', fg: 'transparent' });
+    for (let n = 1; n <= 30; n++) {
+      const r = n === 5, today = n === 18, off = n > 18;
+      days.push({ t: n, aria: n + ' November, ' + (r ? 'relapse' : today ? 'hari ini' : off ? 'belum tiba' : 'bebas'), bd: r ? '2px dashed #6B4700' : today ? '2px solid #1F6B45' : '0 solid transparent', bg: r ? '#FDF0CF' : off || today ? 'transparent' : '#CFE8CB', fg: r ? '#4A3100' : off ? '#75867A' : '#174F33' });
+    }
+    const tr = (t, n) => ({ t, n, p: (n / 3 * 100) + '%' });
+    return {
+      bars: [bar(6, '11 Okt'), bar(8, '20 Okt'), bar(16, '5 Nov'), bar(12, 'Sekarang', true)], days,
+      triggers: [tr('Larut malam', 3), tr('Bosan', 1), tr('Stres', 1), tr('Media sosial', 1)],
+      entries: [
+        { t: 'Kam, 5 Nov, 23.30', s: 'Larut malam, Media sosial', d: '16 hari', line: '#DFE8DA' },
+        { t: 'Sel, 20 Okt, 22.40', s: 'Larut malam, Stres', d: '8 hari', line: '#DFE8DA' },
+        { t: 'Min, 11 Okt, 23.15', s: 'Larut malam, Bosan', d: '6 hari', line: 'transparent' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

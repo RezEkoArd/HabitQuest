@@ -237,7 +237,7 @@ private val Weekdays = listOf("Sen" to "Senin", "Sel" to "Selasa", "Rab" to "Rab
 
 /** Side-by-side choices wrap onto more rows once text is this large. */
 @Composable
-private fun largeText() = LocalDensity.current.fontScale > 1.4f
+internal fun largeText() = LocalDensity.current.fontScale > 1.4f
 
 @Composable
 internal fun WeekdayPicker(mask: Int, enabled: Boolean, onChange: (Int) -> Unit) {

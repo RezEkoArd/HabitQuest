@@ -20,6 +20,7 @@ Dokumen ini menjelaskan penggunaan fitur yang tersedia pada versi saat ini. Bagi
 - [Membaca ringkasan mingguan dan bulanan](#membaca-ringkasan-mingguan-dan-bulanan)
 - [Memahami XP, level, streak, dan badge](#memahami-xp-level-streak-dan-badge)
 - [Mengganti nama dan melihat profil](#mengganti-nama-dan-melihat-profil)
+- [Menghitung hari bebas PMO](#menghitung-hari-bebas-pmo)
 - [Membuat backup dan memulihkan data](#membuat-backup-dan-memulihkan-data)
 - [Pertanyaan dan kendala umum](#pertanyaan-dan-kendala-umum)
 - [Penyimpanan lokal](#penyimpanan-lokal)
@@ -65,7 +66,7 @@ Setiap habit memiliki satu tanaman yang tumbuh mengikuti jumlah hari selesai sej
 ## Membuat habit dan memilih hari
 
 1. Buka **Hari Ini**.
-2. Tekan **Tanam habit pertama** atau **Tambah habit**.
+2. Tekan **Tanam habit pertama** atau **Tambah → Habit baru**. Jika penghitung hari bebas sudah dibuat, tombolnya langsung bernama **Tambah habit**.
 3. Isi **Nama habit**, maksimal 60 karakter.
 4. Pilih kategori: **Olahraga**, **Belajar**, **Kreativitas**, atau **Personal**.
 5. Atur **Target setiap hari** dengan tombol **−** dan **+**, atau tekan angkanya untuk mengetik 1–10.000. Isi **Satuan**, maksimal 20 karakter.
@@ -303,6 +304,43 @@ Di **Pengaturan → Tampilan**, pilih **Ikuti perangkat**, **Terang**, atau **Ge
 
 Profil menampilkan level, gelar, total XP, XP menuju level berikutnya, badge, hari aktif bulan ini, streak terbaik, dan jumlah habit aktif. **Habit aktif** mengecualikan arsip, tetapi dapat mencakup habit yang tidak dijadwalkan hari ini.
 
+## Menghitung hari bebas PMO
+
+Penghitung ini membantu melihat sudah berapa lama bebas dari PMO, mencatat relapse, dan mengenali pemicunya. Datanya terpisah dari habit serta tidak memengaruhi XP, level, streak, dan badge. Hanya satu penghitung yang dapat dibuat.
+
+### Memulai
+
+1. Di **Hari Ini**, tekan **Tambah → Hitung hari bebas**.
+2. Pilih **Mulai dari sekarang**, atau **Sebelum ini** lalu isi tanggal dan jamnya.
+3. Atur **Nama di aplikasi**. Hanya nama ini yang tampil di Hari Ini dan Profil.
+4. Pilih apakah halaman dikunci dan apakah kartunya tampil di Hari Ini, lalu tekan **Mulai menghitung**.
+
+Buka kembali lewat kartu di **Hari Ini** atau baris bernama sama di **Profil**. Baris di Profil tetap ada walaupun kartunya dimatikan.
+
+### Mencatat relapse
+
+1. Tekan **Catat relapse**, lalu pilih **Baru saja** atau **Waktu lain**.
+2. Pilih pemicu dan tulis catatan jika perlu, lalu tekan **Simpan**.
+3. Salah catat? Tekan **Salah catat, batalkan**. Catatan lama dapat diubah atau dihapus dari **Riwayat dan pola**.
+
+### Cara menghitung
+
+| Angka | Arti |
+| --- | --- |
+| Hari bebas | Jumlah 24 jam penuh sejak relapse terakhir atau waktu mulai; di bawah 24 jam ditampilkan dalam jam |
+| Rekor terbaik | Jarak terpanjang tanpa relapse, termasuk yang sedang berjalan |
+| Total hari bebas | Tanggal yang sudah lewat penuh tanpa relapse, dihitung sejak sehari setelah tanggal mulai |
+| Bunga | Setiap 30 total hari bebas menjadi satu bunga mekar |
+
+Hari ini belum masuk total, sehingga relapse hari ini mengulang hitungan tetapi tidak mengurangi total, rekor, dan bunga. Relapse yang dicatat untuk tanggal lampau dapat menguranginya. Kesimpulan pola baru tampil setelah tiga relapse.
+
+### Privasi
+
+Buka ikon pengaturan di halaman penghitung untuk mengganti nama, mengunci halaman, menyembunyikan kartu atau angkanya, mengikutkan data ke backup, dan menghapus semua data penghitung.
+
+- **Kunci** memakai sidik jari, PIN, pola, atau sandi HP. Aplikasi tidak pernah menerima atau menyimpannya. Halaman terkunci lagi setelah ditutup atau aplikasi ditinggalkan, dan isinya kosong di daftar aplikasi terakhir serta tangkapan layar. HP tanpa kunci layar tidak dapat memakai pilihan ini.
+- **Backup** tidak memuat penghitung kecuali **Ikutkan ke backup** diaktifkan. Tanpa itu, datanya hilang saat ganti HP atau uninstall.
+
 ## Membuat backup dan memulihkan data
 
 ### Menyimpan backup
@@ -312,7 +350,7 @@ Profil menampilkan level, gelar, total XP, XP menuju level berikutnya, badge, ha
 3. Simpan file JSON dan tunggu pesan **Backup berhasil disimpan.**
 4. Simpan salinan file di tempat yang dapat diakses setelah pindah HP atau instal ulang, misalnya komputer atau penyimpanan eksternal.
 
-Backup berisi nama, habit aktif/arsip, urutan, versi target dan jadwal, progres, XP, catatan harian, serta catatan pengingat yang telah dikirim. File maksimal 10 MB dan berupa teks JSON yang tidak dienkripsi. Snooze yang sedang menunggu dan izin Android tidak ikut dipindahkan.
+Backup berisi nama, habit aktif/arsip, urutan, versi target dan jadwal, progres, XP, catatan harian, serta catatan pengingat yang telah dikirim. File maksimal 10 MB dan berupa teks JSON yang tidak dienkripsi. Snooze yang sedang menunggu dan izin Android tidak ikut dipindahkan. Penghitung hari bebas hanya ikut jika diaktifkan di halaman privasinya.
 
 ### Memulihkan backup
 
@@ -324,9 +362,9 @@ Backup berisi nama, habit aktif/arsip, urutan, versi target dan jadwal, progres,
 6. Tunggu pesan **Backup berhasil dipulihkan** lalu tekan **Mengerti**.
 7. Periksa data dan pastikan izin notifikasi perangkat tujuan aktif jika ingin menerima pengingat.
 
-**Restore mengganti seluruh data perangkat dengan isi file, bukan menggabungkannya.** Buat backup data yang sekarang terlebih dahulu jika masih diperlukan. File tidak valid, terlalu besar, atau versi tidak didukung ditolak sebelum penggantian data.
+**Restore mengganti seluruh habit, riwayat, dan catatan di perangkat dengan isi file, bukan menggabungkannya.** Penghitung hari bebas di perangkat hanya diganti jika file memuatnya; pratinjau menampilkannya sebagai **Penghitung pribadi**. Buat backup data yang sekarang terlebih dahulu jika masih diperlukan. File tidak valid, terlalu besar, atau versi tidak didukung ditolak sebelum penggantian data.
 
-Backup baru memakai format versi 2. File versi 1 tetap didukung, tanpa catatan harian dan dengan urutan awal. Setelah restore, jadwal pengingat dipasang kembali sesuai izin perangkat tujuan.
+Backup memakai format versi 2, atau versi 3 jika memuat penghitung hari bebas. File versi 3 tidak dapat dibaca aplikasi yang lebih lama. File versi 1 tetap didukung, tanpa catatan harian dan dengan urutan awal. Setelah restore, jadwal pengingat dipasang kembali sesuai izin perangkat tujuan.
 
 Menghapus data aplikasi atau uninstall menghapus database lokal. Pemulihan setelah itu membutuhkan file backup yang sudah disimpan. Tidak tersedia sinkronisasi cloud atau backup otomatis.
 
@@ -359,14 +397,16 @@ Database `habitquest.db` menggunakan Room 2.8.5 dan memiliki tabel:
 | `habit_plans` | Versi target, satuan, dan hari pelaksanaan beserta tanggal mulai berlakunya |
 | `habit_notes` | Catatan teks per habit dan tanggal, terpisah dari progres |
 | `reminder_snoozes` | Pengingat tunda yang sedang menunggu, dengan tanggal dan waktu pemicu |
+| `free_day_counter` | Nama samaran, waktu mulai, dan pilihan privasi penghitung; paling banyak satu baris |
+| `relapses` | Waktu, pemicu, dan catatan relapse; tidak terhubung ke tabel habit |
 
 Kunci unik progres adalah **habit + tanggal**. Perubahan progres dan pemberian XP dilakukan dalam satu transaksi. Total XP dihitung dari catatan tersimpan sehingga tidak kembali nol ketika aplikasi ditutup.
 
 Hari baru membaca catatan tanggal baru (atau progres nol jika belum ada), tanpa menghapus riwayat sebelumnya. Kalender dan statistik dihitung dari catatan yang sama. Tanggal sebelum pembuatan habit dan tanggal mendatang tidak masuk pembagi persentase.
 
-Skema versi 1–4 diekspor di `app/schemas/` dan perlu ikut disimpan di Git. Migrasi 1 → 2 menambahkan catatan pengingat; 2 → 3 menambahkan arsip dan versi jadwal; 3 → 4 menambahkan urutan, catatan harian, dan snooze. Habit lama tetap berjadwal setiap hari dan berurutan menurut ID sampai pengguna mengaturnya. Nama, habit, progres, dan XP dipertahankan. Proyek ini tidak menggunakan destructive migration.
+Skema versi 1–5 diekspor di `app/schemas/` dan perlu ikut disimpan di Git. Migrasi 1 → 2 menambahkan catatan pengingat; 2 → 3 menambahkan arsip dan versi jadwal; 3 → 4 menambahkan urutan, catatan harian, dan snooze; 4 → 5 menambahkan tabel penghitung hari bebas. Setelah database naik ke versi 5, APK yang lebih lama tidak dapat membukanya. Habit lama tetap berjadwal setiap hari dan berurutan menurut ID sampai pengguna mengaturnya. Nama, habit, progres, dan XP dipertahankan. Proyek ini tidak menggunakan destructive migration.
 
-Data tetap ada setelah aplikasi ditutup atau build baru dipasang sebagai pembaruan. Menghapus data aplikasi atau uninstall akan menghapus database; data dapat dipulihkan jika file backup sudah disimpan sebelumnya. Sinkronisasi belum tersedia. Tidak ada akun, server, atau izin internet di aplikasi. Izin notifikasi diminta saat pengguna menyimpan pengingat pertama; izin boot dipakai untuk memasang jadwal kembali setelah restart.
+Data tetap ada setelah aplikasi ditutup atau build baru dipasang sebagai pembaruan. Menghapus data aplikasi atau uninstall akan menghapus database; data dapat dipulihkan jika file backup sudah disimpan sebelumnya. Sinkronisasi belum tersedia. Tidak ada akun, server, atau izin internet di aplikasi. Izin notifikasi diminta saat pengguna menyimpan pengingat pertama; izin boot dipakai untuk memasang jadwal kembali setelah restart; izin biometrik dipakai untuk kunci halaman penghitung.
 
 ## Membuka dan menjalankan
 
@@ -387,17 +427,19 @@ APK debug: `app/build/outputs/apk/debug/app-debug.apk`. `build.ps1` memakai Java
 
 ## Verifikasi
 
-- Build APK dan 46 unit test berhasil. Lint selesai dengan 0 error dan 13 warning.
-- 24 pengujian Android berhasil di emulator: penyimpanan lokal, migrasi 1 → 2 → 3 → 4, pengingat/snooze, edit/arsip, koreksi XP, jadwal hari, nama profil, catatan, urutan, serta backup/restore dan penolakan backup tidak valid.
+- Build APK dan 55 unit test berhasil. Lint selesai dengan 0 error dan 13 warning.
+- 30 pengujian Android berhasil di emulator: penyimpanan lokal, migrasi 1 → 2 → 3 → 4 → 5, penghitung hari bebas beserta backup-nya, pengingat/snooze, edit/arsip, koreksi XP, jadwal hari, nama profil, catatan, urutan, serta backup/restore dan penolakan backup tidak valid.
 - Uji antarmuka mencakup membuat, mencatat, menyelesaikan, membatalkan, mengedit, dan mengarsipkan habit melalui layar baru, menyimpan catatan, pilihan ringkasan mingguan/bulanan, edit nama, ekspor file backup, pembatalan restore, dan pemulihan beserta catatan. Pemilih dokumen menerima URI file cache pengujian; tidak menyentuh penyimpanan dokumen pengguna.
+- Kunci penghitung diuji manual di emulator Android 17 dengan PIN: terkunci saat dibuka, terbuka dengan PIN, terkunci lagi setelah aplikasi ditinggalkan, dan tangkapan layar kosong. Sidik jari serta Android 8–10, yang memakai layar kunci bawaan lama, belum diuji.
 - Pengujian menggunakan database sementara atau habit sementara yang dibersihkan setelah pengujian; tidak membuat data contoh permanen.
 - Screenshot halaman sambutan: [welcome.png](docs/screenshots/welcome.png).
 - Screenshot tampilan awal kosong: [today-empty.png](docs/screenshots/today-empty.png).
-- Screenshot dengan data contoh di emulator sementara: [Hari Ini](docs/screenshots/today-garden.png), [mode gelap](docs/screenshots/today-dark.png), [Profil](docs/screenshots/profile-level.png), [Progres](docs/screenshots/progress-week.png), [detail habit](docs/screenshots/habit-detail.png), dan [form habit](docs/screenshots/habit-form.png).
+- Screenshot dengan data contoh di emulator sementara: [Hari Ini](docs/screenshots/today-garden.png), [mode gelap](docs/screenshots/today-dark.png), [Profil](docs/screenshots/profile-level.png), [Progres](docs/screenshots/progress-week.png), [detail habit](docs/screenshots/habit-detail.png), [form habit](docs/screenshots/habit-form.png), dan [penghitung hari bebas](docs/screenshots/free-days.png).
 - Uji alur onboarding sebelumnya lulus: mengisi nama, masuk ke Hari Ini kosong, memeriksa Progres/Profil bernilai nol, membuka form habit pertama, dan membuka ulang proses aplikasi tanpa mengulang onboarding.
 - Screenshot lama `today.png`, `progress.png`, dan `profile.png` mendokumentasikan prototipe sebelum data contoh dihapus.
 
 ## Belum tersedia
 
 - Penghapusan permanen habit; gunakan arsip untuk mempertahankan riwayat.
+- Timer saat ada dorongan dan lebih dari satu penghitung hari bebas.
 - Sinkronisasi cloud, backup otomatis, jadwal berupa jumlah bebas per minggu, dan perubahan satuan habit lama.

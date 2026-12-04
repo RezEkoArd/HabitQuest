@@ -71,8 +71,10 @@ fun TodayScreen(
     onLog: (Habit) -> Unit,
     onOpen: (Habit) -> Unit,
     onCreate: () -> Unit,
+    onAdd: () -> Unit,
     onManage: () -> Unit,
     onProfile: () -> Unit,
+    onCounter: () -> Unit = {},
     notificationsAllowed: Boolean = true,
     onRequestNotifications: () -> Unit = {},
 ) {
@@ -86,6 +88,7 @@ fun TodayScreen(
         state.habits.associate { it.id to completedDays(it, records[it.id].orEmpty(), state.date) }
     }
     val isToday = day == state.date
+    val counter = state.counter?.takeIf { isToday && it.onToday }
     val shown = week.first { it.date == day }
 
     LazyColumn(
@@ -106,8 +109,10 @@ fun TodayScreen(
                     else -> EmptyGarden(PlantStage.BUD, "Hari istirahat", "Tidak ada jadwal hari ini. Hari istirahat tidak memutus streak.", "Lihat semua habit", onManage)
                 }
             }
+            if (counter != null) item(key = "counter") { CounterCard(counter, state.relapses, onCounter) }
         } else {
             item(key = "garden") { Garden(shown, isToday, grown, state.xp) }
+            if (counter != null) item(key = "counter") { CounterCard(counter, state.relapses, onCounter) }
             item(key = "section") {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(if (isToday) "Rencana hari ini" else "Habit ${day.format(DayAndMonth)}", Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
@@ -118,7 +123,8 @@ fun TodayScreen(
                 HabitCard(habit, isToday, onComplete = { onComplete(habit) }, onLog = { onLog(habit) }, onOpen = { onOpen(habit) })
             }
         }
-        if (isToday && state.activeHabits.isNotEmpty()) item(key = "create") { AddHabitButton(onCreate) }
+        // Without a counter this also leads to it, so it stays available before the first habit.
+        if (isToday && (state.activeHabits.isNotEmpty() || state.counter == null)) item(key = "create") { AddButton(if (state.counter == null) "Tambah" else "Tambah habit", onAdd) }
     }
 }
 
@@ -293,10 +299,10 @@ private fun HabitCard(habit: Habit, isToday: Boolean, onComplete: () -> Unit, on
 }
 
 @Composable
-private fun AddHabitButton(onCreate: () -> Unit) {
+private fun AddButton(text: String, onAdd: () -> Unit) {
     val outline = LocalPalette.current.dash
     TextButton(
-        onClick = onCreate, shape = RoundedCornerShape(18.dp),
+        onClick = onAdd, shape = RoundedCornerShape(18.dp),
         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).drawBehind {
             val stroke = 2.dp.toPx()
             drawRoundRect(
@@ -308,6 +314,6 @@ private fun AddHabitButton(onCreate: () -> Unit) {
     ) {
         Icon(Icons.Outlined.Add, null, Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
-        Text("Tambah habit")
+        Text(text)
     }
 }

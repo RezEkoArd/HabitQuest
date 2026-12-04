@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -36,7 +37,7 @@ import com.rezekoard.habitquest.domain.levelTitle
 import com.rezekoard.habitquest.domain.summarizeProfile
 
 @Composable
-fun ProfileScreen(state: HabitUiState, onSettings: () -> Unit = {}, onManageHabits: () -> Unit = {}) {
+fun ProfileScreen(state: HabitUiState, onSettings: () -> Unit = {}, onManageHabits: () -> Unit = {}, onCounter: () -> Unit = {}) {
     val summary = remember(state.habits, state.history, state.date) { summarizeProfile(state.habits, state.history, state.date) }
     val badges = remember(summary) { achievementsFor(summary) }
     var openBadge by rememberSaveable { mutableStateOf<String?>(null) }
@@ -70,18 +71,9 @@ fun ProfileScreen(state: HabitUiState, onSettings: () -> Unit = {}, onManageHabi
             }
         }
         items(badges, key = { it.id }) { badge -> BadgeRow(badge) { openBadge = badge.id } }
-        item(key = "manage") {
-            RowCard {
-                Row(
-                    Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onManageHabits).heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    Icon(painterResource(R.drawable.ic_sprout), null, Modifier.size(24.dp), tint = Forest)
-                    Text("Kelola habit dan arsip", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                    Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Muted)
-                }
-            }
-        }
+        item(key = "manage") { ProfileLink(R.drawable.ic_sprout, "Kelola habit dan arsip", locked = false, onManageHabits) }
+        // Always reachable here, even when its card on Today is turned off.
+        state.counter?.let { counter -> item(key = "counter") { ProfileLink(R.drawable.ic_shield, counter.alias, counter.locked && LocalContext.current.hasDeviceLock(), onCounter) } }
         item(key = "kind") { Text("Melewatkan hari tidak mengurangi XP.", Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, color = Muted, textAlign = TextAlign.Center) }
     }
 
@@ -94,6 +86,21 @@ fun ProfileScreen(state: HabitUiState, onSettings: () -> Unit = {}, onManageHabi
             BadgeProgress(badge, 12.dp)
             Text("${badge.displayedProgress} dari ${badge.target} ${badge.unit}", style = MaterialTheme.typography.labelLarge)
             PrimaryButton("Tutup", { openBadge = null })
+        }
+    }
+}
+
+@Composable
+private fun ProfileLink(icon: Int, text: String, locked: Boolean, onClick: () -> Unit) {
+    RowCard {
+        Row(
+            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Icon(painterResource(icon), null, Modifier.size(24.dp), tint = Forest)
+            Text(text, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            if (locked) Icon(Icons.Outlined.Lock, "Terkunci", Modifier.size(18.dp), tint = Muted)
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Muted)
         }
     }
 }

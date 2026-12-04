@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
                             onExportBackup = model::exportBackup, onRequestRestore = requestRestore,
                             onSaveNote = model::saveNote, onReorderHabits = model::reorderHabits,
                             theme = theme, onTheme = model::setTheme, justWelcomed = justWelcomed && state.habits.isEmpty(),
+                            freeDays = model.freeDays,
                         )
                     }
                 }

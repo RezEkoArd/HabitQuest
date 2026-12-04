@@ -18,9 +18,13 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.rezekoard.habitquest.MainActivity
+import com.rezekoard.habitquest.domain.FreeDayCounter
 import com.rezekoard.habitquest.notifications.HabitReminderManager
 import java.io.File
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -228,8 +232,8 @@ class HabitFeatureUiTest {
             repo.addHabit("Habit uji awal", "Personal", 1, "kali", null)
             context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
 
-            tap("Tambah habit")
-            label("Habit baru", allowScroll = false)
+            if (db.freeDayDao().counter() == null) { tap("Tambah"); tap("Habit baru") } else tap("Tambah habit")
+            label("Kategori", allowScroll = false)
             fillFirstField("Habit uji alur")
             tap("Belajar")
             tap("Jam berikutnya, 08")
@@ -277,6 +281,77 @@ class HabitFeatureUiTest {
             removeFixtures()
             if (!hadProfile) db.withTransaction { db.openHelper.writableDatabase.execSQL("DELETE FROM user_profile WHERE id = 1 AND displayName = 'Pengujian UI'") }
             HabitReminderManager(context).reconcileAll()
+        }
+    }
+
+    @Test fun freeDayCounterIsStartedRecordedHiddenAndDeletedThroughUi(): Unit = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = HabitDatabase.getInstance(context)
+        val habits = HabitRepository(db)
+        val freeDays = FreeDayRepository(db)
+        // This test starts from no counter and puts back whatever the device had.
+        val existing = freeDays.snapshot()
+        val hadProfile = db.habitDao().profile() != null
+        suspend fun removeFixture() = db.withTransaction { db.openHelper.writableDatabase.execSQL("DELETE FROM habits WHERE name = 'Habit uji awal'") }
+        suspend fun until(condition: suspend () -> Boolean) = withTimeout(5_000) { while (!condition()) delay(100) }
+        try {
+            freeDays.deleteAll()
+            removeFixture()
+            if (!hadProfile) habits.completeOnboarding("Pengujian UI")
+            habits.addHabit("Habit uji awal", "Personal", 1, "kali", null)
+            context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+            tap("Tambah")
+            tap("Hitung hari bebas")
+            tap("Mulai menghitung")
+            until { freeDays.snapshot() != null }
+            label("Catat relapse", forward = false)
+            label("Bunga pertamamu")
+
+            val started = Instant.now().truncatedTo(ChronoUnit.MINUTES).minus(Duration.ofDays(20))
+            db.withTransaction { FreeDayRepository.replace(db.freeDayDao(), StoredFreeDays(FreeDayCounter("Jaga diri", started, locked = false), emptyList())) }
+            label("10 hari lagi menuju 30 hari", forward = false)
+            val totalBefore = 19
+            label("$totalBefore hari")
+
+            tap("Catat relapse", forward = false)
+            tap("Larut malam")
+            tap("Simpan")
+            until { freeDays.snapshot()?.relapses?.size == 1 }
+            label("20 hari itu tetap milikmu", allowScroll = false)
+            label("$totalBefore hari", allowScroll = false)
+            tap("Salah catat, batalkan")
+            until { freeDays.snapshot()?.relapses?.isEmpty() == true }
+            tap("Catat relapse", forward = false)
+            tap("Simpan")
+            until { freeDays.snapshot()?.relapses?.size == 1 }
+            tap("Lanjut")
+            tap("Riwayat dan pola")
+            label("Jarak antar relapse", allowScroll = false)
+            label("Catatan relapse")
+            tap("Kembali")
+
+            tap("Privasi")
+            tap("Tampilkan di Hari Ini")
+            until { freeDays.snapshot()?.counter?.onToday == false }
+            tap("Kembali")
+            tap("Kembali")
+            label("Rencana hari ini", allowScroll = false)
+            assertTrue(tree().none { it.text?.toString() == "Jaga diri" })
+            tap("Profil")
+            tap("Jaga diri")
+            tap("Privasi")
+            tap("Hapus semua data penghitung")
+            tap("Hapus semua")
+            until { freeDays.snapshot() == null }
+            assertTrue(db.habitDao().allHabits().any { it.name == "Habit uji awal" })
+        } catch (error: Throwable) {
+            println("UI failure tree: " + tree().filter { it.isVisibleToUser }.mapNotNull { it.text ?: it.contentDescription }.joinToString(" | "))
+            throw error
+        } finally {
+            freeDays.deleteAll()
+            if (existing != null) db.withTransaction { FreeDayRepository.replace(db.freeDayDao(), existing) }
+            removeFixture()
+            if (!hadProfile) db.withTransaction { db.openHelper.writableDatabase.execSQL("DELETE FROM user_profile WHERE id = 1 AND displayName = 'Pengujian UI'") }
         }
     }
 }

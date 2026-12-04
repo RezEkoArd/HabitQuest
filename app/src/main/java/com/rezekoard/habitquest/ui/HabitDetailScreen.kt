@@ -9,8 +9,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.*
@@ -19,14 +17,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
@@ -43,7 +35,6 @@ import com.rezekoard.habitquest.R
 import com.rezekoard.habitquest.domain.DailyHabitProgress
 import com.rezekoard.habitquest.domain.DayStatus
 import com.rezekoard.habitquest.domain.Habit
-import com.rezekoard.habitquest.domain.MonthlyHabitSummary
 import com.rezekoard.habitquest.domain.PlantStage
 import com.rezekoard.habitquest.domain.bestStreak
 import com.rezekoard.habitquest.domain.completedDays
@@ -60,7 +51,6 @@ import java.util.Locale
 private val DetailLocale = Locale.forLanguageTag("id-ID")
 private val FullDate = DateTimeFormatter.ofPattern("d MMMM yyyy", DetailLocale)
 private val ShortDate = DateTimeFormatter.ofPattern("d MMMM", DetailLocale)
-private val MonthAndYear = DateTimeFormatter.ofPattern("MMMM yyyy", DetailLocale)
 private val MonthName = DateTimeFormatter.ofPattern("MMMM", DetailLocale)
 private val CardShape = RoundedCornerShape(20.dp)
 
@@ -107,8 +97,10 @@ internal fun HabitDetailScreen(
             item(key = "calendar") {
                 Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, Hairline)) {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        MonthHeader(habit, month, today, summary, ::showMonth)
-                        MonthGrid(habit, month, today, selected, byDate) { selectedKey = it.toEpochDay() }
+                        MonthSwitcher(month, YearMonth.from(habit.startedOn), YearMonth.from(today), "Total ${summary.totalAmount} ${habit.unit}", ::showMonth)
+                        CalendarGrid(month) { date, modifier ->
+                            DayCell(date, dayStatus(habit, date, today, byDate[date]), date == selected, enabled = date <= today && date >= habit.startedOn, modifier) { selectedKey = date.toEpochDay() }
+                        }
                         Legend()
                         SelectedDate(habit, selected, today, byDate[selected], state.notes.find { it.habitId == habit.id && it.date == selected }?.body, { onCorrect(selected) }, { onNote(selected) })
                     }
@@ -184,40 +176,6 @@ internal fun Stat(value: String, label: String, modifier: Modifier) {
 }
 
 @Composable
-private fun MonthHeader(habit: Habit, month: YearMonth, today: LocalDate, summary: MonthlyHabitSummary, onMonth: (YearMonth) -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { onMonth(month.minusMonths(1)) }, enabled = month > YearMonth.from(habit.startedOn)) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, "Bulan sebelumnya") }
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(month.format(MonthAndYear), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-            Text("Total ${summary.totalAmount} ${habit.unit}", style = MaterialTheme.typography.bodySmall, color = Muted, textAlign = TextAlign.Center)
-        }
-        IconButton(onClick = { onMonth(month.plusMonths(1)) }, enabled = month < YearMonth.from(today)) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, "Bulan berikutnya") }
-    }
-}
-
-@Composable
-private fun MonthGrid(habit: Habit, month: YearMonth, today: LocalDate, selected: LocalDate, byDate: Map<LocalDate, DailyHabitProgress>, onSelect: (LocalDate) -> Unit) {
-    Column {
-        Row(Modifier.fillMaxWidth().clearAndSetSemantics { }) {
-            listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min").forEach { Text(it, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = Muted, textAlign = TextAlign.Center, maxLines = 1, softWrap = false) }
-        }
-        Spacer(Modifier.height(6.dp))
-        val offset = month.atDay(1).dayOfWeek.value - 1
-        repeat((offset + month.lengthOfMonth() + 6) / 7) { week ->
-            Row(Modifier.fillMaxWidth()) {
-                repeat(7) { weekday ->
-                    val number = week * 7 + weekday - offset + 1
-                    if (number !in 1..month.lengthOfMonth()) Spacer(Modifier.weight(1f).height(48.dp))
-                    else month.atDay(number).let { date ->
-                        DayCell(date, dayStatus(habit, date, today, byDate[date]), date == selected, enabled = date <= today && date >= habit.startedOn, Modifier.weight(1f)) { onSelect(date) }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun DayCell(date: LocalDate, status: DayStatus, isSelected: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(13.dp)
     Box(
@@ -240,11 +198,7 @@ private fun DayCell(date: LocalDate, status: DayStatus, isSelected: Boolean, ena
 private fun Modifier.statusMark(status: DayStatus, shape: Shape, corner: Dp, colors: Palette): Modifier = when (status) {
     DayStatus.COMPLETE -> background(colors.forest, shape)
     DayStatus.PARTIAL -> background(colors.completeDay, shape).border(2.dp, colors.forest, shape)
-    DayStatus.MISSED -> drawBehind {
-        val stroke = 2.dp.toPx()
-        drawRoundRect(colors.missedDay, Offset(stroke / 2, stroke / 2), Size(size.width - stroke, size.height - stroke), CornerRadius(corner.toPx()),
-            Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))
-    }
+    DayStatus.MISSED -> dashedOutline(colors.missedDay, corner)
     else -> this
 }
 

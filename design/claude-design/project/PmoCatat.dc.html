@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Catat relapse</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 900px; display: flex; flex-direction: column; justify-content: flex-end; background: #5F7166; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<section role="dialog" aria-label="{{ v.title }}" style="padding: 12px 20px 20px; border-radius: 32px 32px 0 0; background: #FFFFFF; display: flex; flex-direction: column; gap: 18px">
+<span style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #C5D2C3"></span>
+<div style="display: flex; align-items: flex-start; gap: 12px"><div style="flex: 1 1 0"><h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">{{ v.title }}</h1><p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #55675A">{{ v.sub }}</p></div><a href="{{ v.back }}" aria-label="Tutup" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 16px; background: #F3F7EF; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="close" color="#17301F" size="22" weight="2.2" hint-size="22px,22px"></dc-import></a></div>
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 700">Kapan?</h2>
+<sc-if value="{{ v.isNew }}" hint-placeholder-val="{{ true }}"><div style="padding: 4px; border-radius: 18px; background: #E9EEE7; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px"><button type="button" onClick="{{ pickNow }}" aria-pressed="{{ now }}" style="height: 44px; border: 0; border-radius: 14px; background: {{ nowBg }}; color: #17301F; font: 700 15px 'Plus Jakarta Sans', sans-serif">Baru saja</button><button type="button" onClick="{{ pickOther }}" aria-pressed="{{ other }}" style="height: 44px; border: 0; border-radius: 14px; background: {{ otherBg }}; color: #17301F; font: 700 15px 'Plus Jakarta Sans', sans-serif">Waktu lain</button></div></sc-if>
+<sc-if value="{{ other }}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 10px"><button type="button" style="height: 52px; padding: 0 14px; border: 0; border-radius: 16px; background: #E0F0E0; color: #174F33; display: flex; align-items: center; gap: 10px; font: 700 15px 'Plus Jakarta Sans', sans-serif"><dc-import name="Ikon" glyph="calendar" color="#174F33" size="20" weight="2" hint-size="20px,20px"></dc-import><span>{{ v.date }}</span></button><button type="button" style="height: 52px; padding: 0 14px; border: 0; border-radius: 16px; background: #E0F0E0; color: #174F33; display: flex; align-items: center; gap: 10px; font: 700 15px 'Plus Jakarta Sans', sans-serif"><dc-import name="Ikon" glyph="clock" color="#174F33" size="20" weight="2" hint-size="20px,20px"></dc-import><span>{{ v.time }}</span></button></div></sc-if>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 700">Apa pemicunya? <span style="font-weight: 500; color: #55675A">Boleh lebih dari satu</span></h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ triggers }}" as="t" hint-placeholder-count="7"><button type="button" onClick="{{ t.flip }}" aria-pressed="{{ t.on }}" style="height: 46px; padding: 0 16px; border: 2px solid {{ t.bd }}; border-radius: 16px; background: {{ t.bg }}; color: {{ t.fg }}; font: 700 14px 'Plus Jakarta Sans', sans-serif">{{ t.t }}</button></sc-for></div>
+</section>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 20px; font-weight: 700"><span>Catatan <span style="font-weight: 500; color: #55675A">Tidak wajib</span></span><textarea rows="2" placeholder="Apa yang terjadi sebelumnya?" style="box-sizing: border-box; width: 100%; padding: 14px 16px; border: 2px solid #C9D8C6; border-radius: 18px; background: #FFFFFF; color: #17301F; resize: none; font: 500 16px/24px 'Plus Jakarta Sans', sans-serif"></textarea></label>
+<p style="margin: 0; padding: 12px 14px; border-radius: 14px; background: #E0F0E0; color: #174F33; font-size: 14px; line-height: 20px; font-weight: 600">{{ v.info }}</p>
+<div style="display: flex; flex-direction: column; gap: 4px"><a href="{{ v.next }}" style="height: 56px; border-radius: 18px; background: #1F6B45; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; text-decoration: none">{{ v.cta }}</a>
+<sc-if value="{{ v.isEdit }}" hint-placeholder-val="{{ false }}"><button type="button" style="height: 44px; border: 0; background: transparent; color: #A12B1D; font: 700 15px 'Plus Jakarta Sans', sans-serif">Hapus catatan</button></sc-if></div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","default":"baru","options":["baru","ubah"]},"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); const edit = props && props.mode === 'ubah'; this.state = { other: edit, on: edit ? [0, 4] : [0] }; }
+  renderVals() {
+    const s = this.state, edit = this.props.mode === 'ubah', other = s.other || edit;
+    const v = edit
+      ? { title: 'Ubah catatan', sub: 'Setelah 16 hari bebas', date: 'Kam, 5 Nov', time: '23.30', info: 'Kalau tanggalnya diubah atau catatannya dihapus, hari bebas dihitung ulang.', cta: 'Simpan perubahan', next: 'PmoRiwayat.dc.html', back: 'PmoRiwayat.dc.html' }
+      : { title: 'Catat relapse', sub: 'Tidak apa-apa. Catatan yang jujur membantumu melihat polanya.', date: 'Rab, 18 Nov', time: '17.30', info: 'Hitungan mulai lagi dari 0. Bunga, total hari bebas, dan rekor 16 hari tetap tersimpan.', cta: 'Simpan', next: 'PmoSetelah.dc.html', back: 'PmoUtama.dc.html' };
+    return {
+      v: { ...v, isNew: !edit, isEdit: edit }, other, now: !other, nowBg: other ? 'transparent' : '#FFFFFF', otherBg: other ? '#FFFFFF' : 'transparent',
+      pickNow: () => this.setState({ other: false }), pickOther: () => this.setState({ other: true }),
+      triggers: ['Larut malam', 'Sendirian', 'Bosan', 'Stres', 'Media sosial', 'Sedih', 'Lainnya'].map((t, i) => { const on = s.on.includes(i); return { t, on, bd: on ? '#1F6B45' : '#C9D8C6', bg: on ? '#1F6B45' : '#FFFFFF', fg: on ? '#FFFFFF' : '#17301F', flip: () => this.setState({ on: on ? s.on.filter((x) => x !== i) : [...s.on, i] }) }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

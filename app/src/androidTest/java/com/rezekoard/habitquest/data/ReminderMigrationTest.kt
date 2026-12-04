@@ -35,11 +35,12 @@ class ReminderMigrationTest {
                 db.execSQL("INSERT INTO daily_progress (habitId, date, target, amount, xpEarned) VALUES (1, 20000, 15, 15, 20)")
                 db.version = 1
             }
-            val database = Room.databaseBuilder(context, HabitDatabase::class.java, name).addMigrations(HabitDatabase.MIGRATION_1_2, HabitDatabase.MIGRATION_2_3, HabitDatabase.MIGRATION_3_4).build()
+            val database = Room.databaseBuilder(context, HabitDatabase::class.java, name).addMigrations(HabitDatabase.MIGRATION_1_2, HabitDatabase.MIGRATION_2_3, HabitDatabase.MIGRATION_3_4, HabitDatabase.MIGRATION_4_5).build()
             try {
-                // Opening Room applies the real migrations and validates every table against schema v4.
+                // Opening Room applies the real migrations and validates every table against schema v5.
                 val db = database.openHelper.writableDatabase
-                assertEquals(4, db.version)
+                assertEquals(5, db.version)
+                listOf("free_day_counter", "relapses").forEach { table -> db.query("SELECT COUNT(*) FROM $table").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) } }
                 db.query("SELECT sortOrder FROM habits WHERE id = 1").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
                 db.query("SELECT COUNT(*) FROM habit_notes").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
                 db.query("SELECT COUNT(*) FROM reminder_snoozes").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }

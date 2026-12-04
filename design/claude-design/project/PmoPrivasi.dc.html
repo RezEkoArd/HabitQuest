@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Privasi penghitung</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<main style="width: 390px; height: 900px; box-sizing: border-box; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 20px; background: #F3F7EF; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<header style="display: flex; align-items: center; gap: 8px"><a href="PmoUtama.dc.html" aria-label="Kembali" style="width: 44px; height: 44px; display: flex; align-items: center"><dc-import name="Ikon" glyph="left" color="#17301F" size="26" weight="2.2" hint-size="26px,26px"></dc-import></a><h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">Privasi</h1></header>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 700">Nama di aplikasi<input type="text" maxlength="30" value="Jaga diri" style="box-sizing: border-box; width: 100%; height: 56px; padding: 0 18px; border: 2px solid #C9D8C6; border-radius: 18px; background: #FFFFFF; color: #17301F; font: 600 17px 'Plus Jakarta Sans', sans-serif"></label>
+<section style="padding: 4px 16px; border: 1px solid #DFE8DA; border-radius: 24px; background: #FFFFFF; display: flex; flex-direction: column">
+<sc-for list="{{ toggles }}" as="g" hint-placeholder-count="4"><div style="min-height: 92px; border-bottom: 1px solid {{ g.line }}; display: flex; align-items: center; gap: 12px"><div style="flex: 1 1 0"><h2 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 700">{{ g.t }}</h2><p style="margin: 2px 0 0; font-size: 13px; line-height: 18px; color: #55675A">{{ g.s }}</p></div><button type="button" role="switch" onClick="{{ g.flip }}" aria-checked="{{ g.on }}" aria-label="{{ g.t }}" style="width: 60px; height: 44px; flex-shrink: 0; padding: 5px 0; border: 0; background: transparent"><span style="box-sizing: border-box; width: 60px; height: 34px; padding: 4px; border-radius: 17px; background: {{ g.bg }}; display: flex; justify-content: {{ g.pos }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF"></span></span></button></div></sc-for>
+</section>
+<section style="display: flex; flex-direction: column; gap: 8px"><button type="button" style="height: 54px; border: 2px solid #E3B8B2; border-radius: 18px; background: transparent; color: #A12B1D; font: 700 15px 'Plus Jakarta Sans', sans-serif">Hapus semua data penghitung</button><p style="margin: 0; font-size: 13px; line-height: 18px; color: #55675A">Habit dan XP tidak ikut terhapus. Data penghitung tidak bisa dikembalikan.</p></section>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { on: [true, true, false, false] }; }
+  renderVals() {
+    const s = this.state, T = [['Kunci halaman ini', 'Dibuka dengan sidik jari atau PIN HP. Isinya juga disembunyikan dari daftar aplikasi terakhir.'], ['Tampilkan di Hari Ini', 'Kartu kecil di bawah kebunmu. Kalau mati, buka lewat Profil.'], ['Sembunyikan angkanya', 'Kartu di Hari Ini hanya menampilkan nama.'], ['Ikutkan ke backup', 'File backup bisa dibaca siapa pun yang membukanya.']];
+    return { toggles: T.map(([t, sub], i) => ({ t, s: sub, on: s.on[i], line: i < T.length - 1 ? '#DFE8DA' : 'transparent', bg: s.on[i] ? '#1F6B45' : '#75867A', pos: s.on[i] ? 'flex-end' : 'flex-start', flip: () => this.setState({ on: s.on.map((v, j) => j === i ? !v : v) }) })) };
+  }
+}
+</script>
+</body>
+</html>

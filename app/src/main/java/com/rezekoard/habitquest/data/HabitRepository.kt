@@ -8,7 +8,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 
-data class StoredHabitData(val profile: UserProfileEntity?, val habits: List<HabitEntity>, val progress: List<DailyProgressEntity>, val plans: List<HabitPlanEntity> = emptyList(), val deliveries: List<ReminderDeliveryEntity> = emptyList(), val notes: List<HabitNoteEntity> = emptyList())
+/** [freeDays] is only filled for a backup that includes the private counter; a snapshot of habits leaves it null. */
+data class StoredHabitData(val profile: UserProfileEntity?, val habits: List<HabitEntity>, val progress: List<DailyProgressEntity>, val plans: List<HabitPlanEntity> = emptyList(), val deliveries: List<ReminderDeliveryEntity> = emptyList(), val notes: List<HabitNoteEntity> = emptyList(), val freeDays: StoredFreeDays? = null)
 
 class HabitRepository(private val database: HabitDatabase, private val today: () -> LocalDate = { LocalDate.now() }) {
     private val dao = database.habitDao()
@@ -124,6 +125,8 @@ class HabitRepository(private val database: HabitDatabase, private val today: ()
             dao.insertProfile(checkNotNull(data.profile))
             dao.insertHabits(data.habits); dao.insertPlans(data.plans); dao.insertProgress(data.progress); dao.insertDeliveries(data.deliveries)
             dao.insertNotes(data.notes)
+            // A backup without the counter leaves the one on this device alone.
+            data.freeDays?.let { FreeDayRepository.replace(database.freeDayDao(), it) }
         }
     }
 }

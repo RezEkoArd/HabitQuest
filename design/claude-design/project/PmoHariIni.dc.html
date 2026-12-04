@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kartu di Hari Ini</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 1040px; display: flex; flex-direction: column; background: #F3F7EF; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<main style="flex-grow: 1; box-sizing: border-box; padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><div><p style="margin: 0 0 2px; font-size: 14px; line-height: 20px; color: #55675A">Rabu, 18 November</p><h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.6px">Selamat sore, Rezek</h1></div><a href="PmoProfil.dc.html" aria-label="Level 7, buka profil" style="height: 44px; padding: 0 14px; border-radius: 22px; background: #F5B83D; color: #3B2500; display: flex; align-items: center; font-size: 14px; font-weight: 800; white-space: nowrap; text-decoration: none">Level 7</a></header>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ week }}" as="d" hint-placeholder-count="7"><div style="height: 80px; box-sizing: border-box; border: 2px solid {{ d.bd }}; border-radius: 16px; background: {{ d.bg }}; color: {{ d.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; line-height: 16px; font-weight: 600"><span>{{ d.n }}</span><span style="font-size: 17px; line-height: 22px; font-weight: 800">{{ d.t }}</span><span>{{ d.s }}</span></div></sc-for>
+</div>
+<section style="padding: 18px; border-radius: 24px; background: #123D29; color: #F1F7EC; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 800">1 dari 3 habit selesai</h2>
+<div style="display: flex; justify-content: space-around; font-size: 12px; line-height: 16px; font-weight: 600; text-align: center">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><dc-import name="Tanaman" tahap="2" size="92" tanah="#2C5A41" hint-size="92px,92px"></dc-import><span>Workout pagi</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><dc-import name="Tanaman" tahap="3" redup="{{ true }}" size="92" tanah="#2C5A41" hint-size="92px,92px"></dc-import><span>Baca buku</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><dc-import name="Tanaman" tahap="2" redup="{{ true }}" size="92" tanah="#2C5A41" hint-size="92px,92px"></dc-import><span>Buat konten</span></div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 18px; font-weight: 700"><div style="flex-grow: 1; height: 10px; border-radius: 5px; background: #2C5A41"><div style="width: 20%; height: 10px; border-radius: 5px; background: #F5B83D"></div></div><span>20 / 100 XP</span></div>
+</section>
+<a href="PmoKunci.dc.html" style="min-height: 76px; box-sizing: border-box; padding: 14px 16px; border-radius: 20px; background: #FDF0CF; color: #3B2500; display: flex; align-items: center; gap: 12px; text-decoration: none"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6B4700" stroke-width="2" stroke-linejoin="round" style="flex-shrink: 0"><path d="M12,3L20,6V12C20,17 16.5,20 12,21.5C7.5,20 4,17 4,12V6Z"></path></svg><span style="flex-grow: 1; font-size: 16px; line-height: 21px; font-weight: 700">Jaga diri</span><span style="font-size: 18px; line-height: 24px; font-weight: 800">{{ count }}</span><dc-import name="Ikon" glyph="right" color="#6B4700" size="20" weight="2.2" hint-size="20px,20px"></dc-import></a>
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 800">Rencana hari ini</h2><a href="BaruKelola.dc.html" style="height: 44px; display: flex; align-items: center; color: #1F6B45; font-size: 14px; font-weight: 700; text-decoration: none">Kelola</a></div>
+<sc-for list="{{ habits }}" as="h" hint-placeholder-count="3">
+<a href="BaruDetail.dc.html" style="padding: 14px; border: 1px solid #DFE8DA; border-radius: 20px; background: #FFFFFF; color: #17301F; display: flex; align-items: center; gap: 12px; text-decoration: none"><span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: {{ h.tint }}; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="{{ h.icon }}" color="{{ h.col }}" size="24" hint-size="24px,24px"></dc-import></span><span style="flex: 1 1 0; display: flex; flex-direction: column; gap: 5px"><span style="font-size: 16px; line-height: 21px; font-weight: 700">{{ h.t }}</span><span style="height: 6px; border-radius: 3px; background: #DFE8DA"><span style="display: block; width: {{ h.p }}; height: 6px; border-radius: 3px; background: #1F6B45"></span></span><span style="font-size: 13px; line-height: 18px; color: #55675A">{{ h.s }}</span></span><span style="padding: 8px 12px; border-radius: 12px; background: {{ h.bb }}; color: {{ h.bf }}; font-size: 13px; line-height: 18px; font-weight: 800; white-space: nowrap">{{ h.b }}</span></a>
+</sc-for>
+<a href="PmoPilih.dc.html" style="height: 52px; flex-shrink: 0; border: 2px dashed #A9BFA8; border-radius: 18px; color: #1F6B45; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 700; text-decoration: none"><dc-import name="Ikon" glyph="plus" color="#1F6B45" size="20" weight="2.2" hint-size="20px,20px"></dc-import><span>Tambah</span></a>
+</main>
+<dc-import name="BaruNav" aktif="today" alur="pmo" hint-size="390px,80px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sembunyikanAngka":{"editor":"boolean","default":false},"$preview":{"width":390,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const done = ['2/3', '2/2', '1/3'];
+    const h = (t, icon, tint, col, a, n, u) => ({ t, icon, tint, col, p: (a / n * 100) + '%', s: a + ' / ' + n + ' ' + u, b: a >= n ? '+20 XP' : 'Catat', bb: a >= n ? '#FDF0CF' : '#1F6B45', bf: a >= n ? '#6B4700' : '#FFFFFF' });
+    return {
+      count: this.props.sembunyikanAngka === true ? '' : '12 hari',
+      week: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((n, i) => ({ n, t: 16 + i, s: done[i] ?? '–', bd: i === 2 ? '#1F6B45' : 'transparent', bg: i === 1 ? '#DCEFD9' : i === 2 ? '#FFFFFF' : 'transparent', fg: i > 2 ? '#55675A' : '#17301F' })),
+      habits: [h('Workout pagi', 'workout', '#FDEBD8', '#A34A08', 30, 30, 'menit'), h('Baca buku', 'book', '#E1EDFA', '#1E5FA8', 6, 15, 'halaman'), h('Buat konten', 'content', '#F1E6F8', '#7A3FA0', 0, 1, 'konten')]
+    };
+  }
+}
+</script>
+</body>
+</html>

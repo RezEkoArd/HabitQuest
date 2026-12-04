@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Atur penghitung</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<main style="width: 390px; height: 1000px; box-sizing: border-box; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 24px; background: #F3F7EF; color: #17301F; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500">
+<header style="display: flex; align-items: center; gap: 12px"><a href="PmoHariIni.dc.html" aria-label="Tutup" style="width: 44px; height: 44px; border-radius: 16px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="close" color="#17301F" size="22" weight="2.2" hint-size="22px,22px"></dc-import></a><h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800">Hitung hari bebas</h1></header>
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 700">Kapan terakhir kali PMO?</h2>
+<sc-for list="{{ starts }}" as="o" hint-placeholder-count="2">
+<button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 64px; padding: 10px 16px; border: 2px solid {{ o.bd }}; border-radius: 18px; background: #FFFFFF; color: #17301F; display: flex; align-items: center; gap: 12px; text-align: left; font: 500 14px/20px 'Plus Jakarta Sans', sans-serif"><span style="flex-grow: 1; display: flex; flex-direction: column"><span style="font-size: 16px; line-height: 22px; font-weight: 700">{{ o.t }}</span><span style="color: #55675A">{{ o.s }}</span></span><span style="width: 26px; height: 26px; flex-shrink: 0; box-sizing: border-box; border: 2px solid {{ o.bd }}; border-radius: 13px; background: {{ o.dot }}; display: flex; align-items: center; justify-content: center"><dc-import name="Ikon" glyph="check" color="#FFFFFF" size="15" weight="3" hint-size="15px,15px"></dc-import></span></button>
+</sc-for>
+<sc-if value="{{ past }}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 10px">
+<button type="button" style="height: 56px; padding: 0 14px; border: 0; border-radius: 18px; background: #E0F0E0; color: #174F33; display: flex; align-items: center; gap: 10px; font: 700 15px 'Plus Jakarta Sans', sans-serif"><dc-import name="Ikon" glyph="calendar" color="#174F33" size="20" weight="2" hint-size="20px,20px"></dc-import><span>Kam, 5 November</span></button>
+<button type="button" style="height: 56px; padding: 0 14px; border: 0; border-radius: 18px; background: #E0F0E0; color: #174F33; display: flex; align-items: center; gap: 10px; font: 700 15px 'Plus Jakarta Sans', sans-serif"><dc-import name="Ikon" glyph="clock" color="#174F33" size="20" weight="2" hint-size="20px,20px"></dc-import><span>23.30</span></button>
+</div>
+</sc-if>
+</section>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 700">Nama di aplikasi<input type="text" maxlength="30" value="Jaga diri" style="box-sizing: border-box; width: 100%; height: 56px; padding: 0 18px; border: 2px solid #C9D8C6; border-radius: 18px; background: #FFFFFF; color: #17301F; font: 600 17px 'Plus Jakarta Sans', sans-serif"><span style="font-size: 13px; line-height: 18px; font-weight: 500; color: #55675A">Hanya nama ini yang tampil di Hari Ini, jadi orang lain tidak tahu isinya.</span></label>
+<section style="padding: 4px 16px; border: 1px solid #DFE8DA; border-radius: 24px; background: #FFFFFF; display: flex; flex-direction: column">
+<sc-for list="{{ toggles }}" as="g" hint-placeholder-count="2">
+<div style="min-height: 84px; border-bottom: 1px solid {{ g.line }}; display: flex; align-items: center; gap: 12px"><div style="flex: 1 1 0"><h3 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 700">{{ g.t }}</h3><p style="margin: 2px 0 0; font-size: 13px; line-height: 18px; color: #55675A">{{ g.s }}</p></div><button type="button" role="switch" onClick="{{ g.flip }}" aria-checked="{{ g.on }}" aria-label="{{ g.t }}" style="width: 60px; height: 44px; flex-shrink: 0; padding: 5px 0; border: 0; background: transparent"><span style="box-sizing: border-box; width: 60px; height: 34px; padding: 4px; border-radius: 17px; background: {{ g.bg }}; display: flex; justify-content: {{ g.pos }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF"></span></span></button></div>
+</sc-for>
+</section>
+<a href="PmoUtama.dc.html" style="margin-top: auto; height: 56px; flex-shrink: 0; border-radius: 18px; background: #1F6B45; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; text-decoration: none">Mulai menghitung</a>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { start: 1, on: [true, true] }; }
+  renderVals() {
+    const s = this.state;
+    const T = [['Kunci halaman ini', 'Dibuka dengan sidik jari atau PIN HP.'], ['Tampilkan di Hari Ini', 'Kartu kecil di bawah kebunmu. Kalau mati, buka lewat Profil.']];
+    return {
+      past: s.start === 1,
+      starts: [['Mulai dari sekarang', 'Hitungan dimulai dari 0.'], ['Sebelum ini', 'Pilih tanggal dan jamnya. Perkiraan juga boleh.']].map(([t, sub], i) => ({ t, s: sub, on: i === s.start, bd: i === s.start ? '#1F6B45' : '#DFE8DA', dot: i === s.start ? '#1F6B45' : '#FFFFFF', pick: () => this.setState({ start: i }) })),
+      toggles: T.map(([t, sub], i) => ({ t, s: sub, on: s.on[i], line: i < T.length - 1 ? '#DFE8DA' : 'transparent', bg: s.on[i] ? '#1F6B45' : '#75867A', pos: s.on[i] ? 'flex-end' : 'flex-start', flip: () => this.setState({ on: s.on.map((v, j) => j === i ? !v : v) }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
